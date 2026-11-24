@@ -2,7 +2,7 @@ using System.Collections;
 using Photon.Pun;
 using UnityEngine;
 
-public class PlayerSpawner : MonoBehaviour
+/*public class PlayerSpawner : MonoBehaviour
 {
     [Tooltip("El prefab Player. Tiene que estar dentro de una carpeta Resources.")]
     [SerializeField] private GameObject playerPrefab;
@@ -78,4 +78,4 @@ public class PlayerSpawner : MonoBehaviour
         Debug.Log($"[Spawner] Instanciando '{playerPrefab.name}' (Actor {PhotonNetwork.LocalPlayer.ActorNumber}) en {position}");
         PhotonNetwork.Instantiate(playerPrefab.name, position, rotation);
     }
-}
+}*/
