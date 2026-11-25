@@ -10,8 +10,8 @@ public class NewPlayerMovement : MonoBehaviour
     [SerializeField] InputActionReference sprintAction;
 
     [Header("Referencias")]
-    [SerializeField] Interactor interactor;   // para saber si el input está bloqueado
-    [SerializeField] HandsHolder hands;       // para ralentizar según el peso
+    [SerializeField] Interactor interactor;   
+    [SerializeField] HandsHolder hands;       
 
     [Header("Velocidad")]
     [SerializeField] float walkSpeed = 4f;

@@ -186,6 +186,9 @@ GameObject:
   - component: {fileID: 6609756610399197248}
   - component: {fileID: 1563104549251532878}
   - component: {fileID: 1301179203147587808}
+  - component: {fileID: 6195723455200160149}
+  - component: {fileID: 7935093091819908650}
+  - component: {fileID: 2929720283268764730}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -410,3 +413,65 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &6195723455200160149
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5111075267876117515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49fed0b930dd18c4ca34320e703a8049, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NewPlayerMovement
+  moveAction: {fileID: 0}
+  jumpAction: {fileID: 0}
+  sprintAction: {fileID: 0}
+  interactor: {fileID: 0}
+  hands: {fileID: 0}
+  walkSpeed: 4
+  sprintSpeed: 7
+  acceleration: 12
+  airControl: 0.4
+  jumpHeight: 1.2
+  gravity: -20
+  coyoteTime: 0.12
+  noSprintWhileHolding: 1
+  heavyJumpPenalty: 0.5
+--- !u!114 &7935093091819908650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5111075267876117515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f34b99cc8c89514783402138de5ca0f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThrowController
+  dropAction: {fileID: 0}
+  hands: {fileID: 0}
+  interactor: {fileID: 0}
+  tapThreshold: 0.2
+  maxChargeTime: 1.5
+--- !u!114 &2929720283268764730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5111075267876117515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f39d72429388a614996e33aa20ce2f4c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerLook
+  lookAction: {fileID: 0}
+  playerBody: {fileID: 6378566477045913173}
+  cameraPivot: {fileID: 2221554558686962860}
+  interactor: {fileID: 0}
+  sensitivity: 0.12
+  minPitch: -85
+  maxPitch: 85

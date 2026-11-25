@@ -2,7 +2,7 @@ using System.Collections;
 using Photon.Pun;
 using UnityEngine;
 
-/*public class PlayerSpawner : MonoBehaviour
+public class PlayerSpawner : MonoBehaviour
 {
     [Tooltip("El prefab Player. Tiene que estar dentro de una carpeta Resources.")]
     [SerializeField] private GameObject playerPrefab;
@@ -45,8 +45,10 @@ using UnityEngine;
             yield break;
         }
 
-        if (PlayerController.Local == null)
-            SpawnLocalPlayer();
+        /*if (PlayerController.Local == null)
+            SpawnLocalPlayer();*/
+        SpawnLocalPlayer();
+
     }
 
     // Después de reconectar esperamos un poco: Photon puede devolverte tu jugador solo.
@@ -57,8 +59,8 @@ using UnityEngine;
     {
         yield return new WaitForSeconds(reconnectCheckDelay);
 
-        if (PlayerController.Local == null && playerPrefab != null)
-            SpawnLocalPlayer();
+        /*if (PlayerController.Local == null && playerPrefab != null)
+            SpawnLocalPlayer();*/
     }
 
     private void SpawnLocalPlayer()
@@ -78,4 +80,4 @@ using UnityEngine;
         Debug.Log($"[Spawner] Instanciando '{playerPrefab.name}' (Actor {PhotonNetwork.LocalPlayer.ActorNumber}) en {position}");
         PhotonNetwork.Instantiate(playerPrefab.name, position, rotation);
     }
-}*/
+}
