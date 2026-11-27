@@ -11,10 +11,10 @@ GameObject:
   - component: {fileID: 2824696772656576885}
   - component: {fileID: 4244738260555679000}
   - component: {fileID: 7337883405177078602}
-  - component: {fileID: 1029121507183225386}
-  - component: {fileID: 3528547609580646104}
   - component: {fileID: 6102533941933137286}
   - component: {fileID: 1266303387775324604}
+  - component: {fileID: 1029121507183225386}
+  - component: {fileID: 3528547609580646104}
   - component: {fileID: 1035729280767946515}
   - component: {fileID: 7239405626192906311}
   - component: {fileID: -4713326987545153878}
@@ -97,32 +97,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &1029121507183225386
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4172299664682545344}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 85d665e3933c33e4986e7cbe8b472b26, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UseLock
---- !u!114 &3528547609580646104
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4172299664682545344}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6b6c7eb1f33f3a340ab02912f7ddfc4f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PickableObject
-  prompt: 'Agarrar [E]'
-  weight: 0.75
 --- !u!136 &6102533941933137286
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -173,6 +147,32 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &1029121507183225386
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4172299664682545344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85d665e3933c33e4986e7cbe8b472b26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UseLock
+--- !u!114 &3528547609580646104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4172299664682545344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b6c7eb1f33f3a340ab02912f7ddfc4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PickableObject
+  prompt: 'Agarrar [E]'
+  weight: 0.75
 --- !u!114 &1035729280767946515
 MonoBehaviour:
   m_ObjectHideFlags: 0

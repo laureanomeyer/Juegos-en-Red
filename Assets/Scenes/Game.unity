@@ -741,7 +741,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2824696772656576885, guid: cbfee32c91506f74b88049510f71e3f8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.36083052
+      value: 0.485
       objectReference: {fileID: 0}
     - target: {fileID: 2824696772656576885, guid: cbfee32c91506f74b88049510f71e3f8, type: 3}
       propertyPath: m_LocalPosition.z
@@ -779,6 +779,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Pickable1 (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 7239405626192906311, guid: cbfee32c91506f74b88049510f71e3f8, type: 3}
+      propertyPath: sceneViewId
+      value: 3
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -792,6 +796,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 73417900115064710, guid: 61d32de75e5536f4896061557bcf7a52, type: 3}
+      propertyPath: sceneViewId
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 6880542152563004056, guid: 61d32de75e5536f4896061557bcf7a52, type: 3}
       propertyPath: m_Name
       value: PC
@@ -1115,7 +1123,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2824696772656576885, guid: cbfee32c91506f74b88049510f71e3f8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.36083004
+      value: 0.493
       objectReference: {fileID: 0}
     - target: {fileID: 2824696772656576885, guid: cbfee32c91506f74b88049510f71e3f8, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1152,6 +1160,10 @@ PrefabInstance:
     - target: {fileID: 4172299664682545344, guid: cbfee32c91506f74b88049510f71e3f8, type: 3}
       propertyPath: m_Name
       value: Pickable1 (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7239405626192906311, guid: cbfee32c91506f74b88049510f71e3f8, type: 3}
+      propertyPath: sceneViewId
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1687,7 +1699,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2824696772656576885, guid: cbfee32c91506f74b88049510f71e3f8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.36083055
+      value: 0.462
       objectReference: {fileID: 0}
     - target: {fileID: 2824696772656576885, guid: cbfee32c91506f74b88049510f71e3f8, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1724,6 +1736,10 @@ PrefabInstance:
     - target: {fileID: 4172299664682545344, guid: cbfee32c91506f74b88049510f71e3f8, type: 3}
       propertyPath: m_Name
       value: Pickable1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7239405626192906311, guid: cbfee32c91506f74b88049510f71e3f8, type: 3}
+      propertyPath: sceneViewId
+      value: 2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

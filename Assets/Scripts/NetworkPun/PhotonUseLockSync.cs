@@ -29,6 +29,18 @@ public class PhotonUseLockSync : MonoBehaviourPunCallbacks
 
     void Awake() => _lock = GetComponent<UseLock>();
 
+    void Start()
+    {
+        if (photonView.ViewID == 0)
+        {
+            Debug.LogError($"[UseLock] '{name}' tiene un PhotonView sin ViewID, no se va a sincronizar. Revisá el ID de escena.", this);
+            enabled = false;
+            return;
+        }
+
+        ApplyState();
+    }
+
     public override void OnEnable()
     {
         base.OnEnable();
@@ -43,7 +55,6 @@ public class PhotonUseLockSync : MonoBehaviourPunCallbacks
         _lock.LocalUseEnded -= HandleLocalUseEnded;
     }
 
-    void Start() => ApplyState();
 
     // ───────────── Jugador local → servidor ─────────────
     void HandleLocalUseStarted()
