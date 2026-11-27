@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 public class Interactor : MonoBehaviour
 {
     [SerializeField] Camera cam;
-    [SerializeField] float range = 3f;         // consolas / interactuables
+    [SerializeField] float range = 3f;
     [SerializeField] float pickupRange = 6f;
     [SerializeField] LayerMask mask = ~0;
     [SerializeField] InputActionReference interactAction;
@@ -14,9 +14,8 @@ public class Interactor : MonoBehaviour
 
     bool _consoleLocked;
     public bool InputLocked => _consoleLocked || UIState.IsAnyOpen;
-    public string CurrentPrompt { get; private set; }   // lo lee tu UI de "[E] Agarrar"
+    public string CurrentPrompt { get; private set; }
 
-    // Cualquier sistema (UI de prompts, audio, etc.) se puede suscribir
     public event Action<bool> InputLockChanged;
 
     IInteractable _interactable;
@@ -25,12 +24,12 @@ public class Interactor : MonoBehaviour
     void OnEnable()
     {
         interactAction.action.Enable();
-        interactAction.action.performed += OnInteract;
+        interactAction.action.performed += OnInteracted;
     }
 
     void OnDisable()
     {
-        interactAction.action.performed -= OnInteract;
+        interactAction.action.performed -= OnInteracted;
     }
 
     void Update()
@@ -66,17 +65,13 @@ public class Interactor : MonoBehaviour
         }
     }
 
-    void OnInteract(InputAction.CallbackContext _)
+    void OnInteracted(InputAction.CallbackContext _)
     {
+        Debug.Log("Me llame");
         if (InputLocked) { InteractWhileLocked?.Invoke(); return; }
         if (_interactable != null) _interactable.Interact(this);
         else if (_pickable != null) hands.PickUp(_pickable);
     }
-
-
-
-    // Lo usan las UIs (consolas) para bloquear movimiento/cámara y liberar el mouse.
-    // PlayerMovement y PlayerLook leen InputLocked, así que no hace falta tocarlos acá.
 
     public void LockInput(bool locked)
     {

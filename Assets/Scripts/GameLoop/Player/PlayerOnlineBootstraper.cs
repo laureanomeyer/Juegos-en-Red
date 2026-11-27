@@ -1,5 +1,7 @@
 using Photon.Pun;
+using Photon.Voice.Unity;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerOnlineBootstraper : MonoBehaviour
 {
@@ -10,6 +12,8 @@ public class PlayerOnlineBootstraper : MonoBehaviour
     [SerializeField] private NewPlayerMovement movement;
     [SerializeField] private CharacterController characterController;
     [SerializeField] private Camera cam;
+    [SerializeField] private PlayerInput input;
+    [SerializeField] private Recorder recorder;
 
     private PhotonView view;
 
@@ -28,6 +32,8 @@ public class PlayerOnlineBootstraper : MonoBehaviour
             movement.enabled = false;
             characterController.enabled = false;
             cam.enabled = false;
+            input.enabled = false;
+            recorder.enabled = false;
             if (cam.TryGetComponent(out AudioListener listener)) listener.enabled = false;
         }
     }
