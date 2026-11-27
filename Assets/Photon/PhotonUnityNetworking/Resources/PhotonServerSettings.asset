@@ -39,6 +39,9 @@ MonoBehaviour:
   - DestroySpaceship
   - Fire
   - RespawnSpaceship
+  - RPC_RequestRelease
+  - RPC_RequestUse
+  - RPC_UseDenied
   DisableAutoOpenWizard: 1
   ShowSettings: 0
   DevRegionSetOnce: 0

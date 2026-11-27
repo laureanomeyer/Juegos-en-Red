@@ -12,7 +12,8 @@ public class Interactor : MonoBehaviour
     [SerializeField] HandsHolder hands;
 
 
-    public bool InputLocked { get; private set; }
+    bool _consoleLocked;
+    public bool InputLocked => _consoleLocked || UIState.IsAnyOpen;
     public string CurrentPrompt { get; private set; }   // lo lee tu UI de "[E] Agarrar"
 
     // Cualquier sistema (UI de prompts, audio, etc.) se puede suscribir
@@ -76,12 +77,19 @@ public class Interactor : MonoBehaviour
 
     // Lo usan las UIs (consolas) para bloquear movimiento/cámara y liberar el mouse.
     // PlayerMovement y PlayerLook leen InputLocked, así que no hace falta tocarlos acá.
+
     public void LockInput(bool locked)
     {
-        InputLocked = locked;
-        Cursor.lockState = locked ? CursorLockMode.None : CursorLockMode.Locked;
-        Cursor.visible = locked;
+        if (_consoleLocked == locked) return;   // evita abrir dos veces y desbalancear el contador
+        _consoleLocked = locked;
+
+        if (locked) UIState.Open(); else UIState.Close();
         InputLockChanged?.Invoke(locked);
+    }
+
+    void OnDestroy()
+    {
+        if (_consoleLocked) UIState.Close();
     }
 
     public event Action InteractWhileLocked;

@@ -28,6 +28,7 @@ public class PlayerOnlineBootstraper : MonoBehaviour
             movement.enabled = false;
             characterController.enabled = false;
             cam.enabled = false;
+            if (cam.TryGetComponent(out AudioListener listener)) listener.enabled = false;
         }
     }
 }

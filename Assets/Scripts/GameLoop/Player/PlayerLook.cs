@@ -25,9 +25,7 @@ public class PlayerLook : MonoBehaviour
             Cursor.visible = false;
 
             var a = lookAction.action;
-            Debug.Log($"[Look] asset: {a.actionMap.asset.name} | habilitada: {a.enabled} | " +
-                      $"bindings: {a.bindings.Count} | controles activos: {a.controls.Count}");
-            Debug.Log($"[Look] Mouse.current: {(Mouse.current != null ? "OK" : "NULL")}");
+           
         }
 
     void LateUpdate()
@@ -37,7 +35,7 @@ public class PlayerLook : MonoBehaviour
         // El delta del mouse ya es por frame: NO se multiplica por Time.deltaTime
         Vector2 delta = lookAction.action.ReadValue<Vector2>() * sensitivity;
 
-        if (delta != Vector2.zero) Debug.Log($"Look: {delta}");
+        if (delta != Vector2.zero) 
 
         _pitch = Mathf.Clamp(_pitch - delta.y, minPitch, maxPitch);
         cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
