@@ -1,5 +1,6 @@
 using UnityEngine;
 
+// Ahora es extensible: PaintingObject y otros tipos de agarrables heredan de acá.
 [RequireComponent(typeof(Rigidbody))]
 public class PickableObject : MonoBehaviour, IPickable
 {
@@ -13,7 +14,10 @@ public class PickableObject : MonoBehaviour, IPickable
     public string Prompt => prompt;
     public float Weight => weight;
 
-    void Awake()
+    // true solo en el cliente del jugador que lo tiene en la mano
+    public bool IsHeld => _holder != null;
+
+    protected virtual void Awake()
     {
         Body = GetComponent<Rigidbody>();
         _lock = GetComponent<UseLock>();
@@ -30,15 +34,15 @@ public class PickableObject : MonoBehaviour, IPickable
     }
 
     // Si otro jugador lo tiene agarrado, no se puede agarrar
-    public bool CanPickUp(HandsHolder holder) => _lock == null || !_lock.LockedByOther;
+    public virtual bool CanPickUp(HandsHolder holder) => _lock == null || !_lock.LockedByOther;
 
-    public void OnPickedUp(HandsHolder holder)
+    public virtual void OnPickedUp(HandsHolder holder)
     {
         _holder = holder;
         if (_lock != null) _lock.NotifyUseStarted();
     }
 
-    public void OnDropped(HandsHolder holder)
+    public virtual void OnDropped(HandsHolder holder)
     {
         _holder = null;
         if (_lock != null) _lock.NotifyUseEnded();

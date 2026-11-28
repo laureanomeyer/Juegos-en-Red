@@ -67,7 +67,6 @@ public class Interactor : MonoBehaviour
 
     void OnInteracted(InputAction.CallbackContext _)
     {
-        Debug.Log("Me llame");
         if (InputLocked) { InteractWhileLocked?.Invoke(); return; }
         if (_interactable != null) _interactable.Interact(this);
         else if (_pickable != null) hands.PickUp(_pickable);
