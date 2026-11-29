@@ -34,6 +34,8 @@ public class NewPlayerMovement : MonoBehaviour
     Vector3 _horizontalVel;
     float _verticalVel;
     float _lastGroundedTime;
+    public float HorizontalSpeed => _horizontalVel.magnitude;
+    public bool IsGrounded { get; private set; }
 
     void Awake() => _cc = GetComponent<CharacterController>();
 
@@ -59,6 +61,7 @@ public class NewPlayerMovement : MonoBehaviour
         Vector3 wishDir = (transform.right * input.x + transform.forward * input.y) * speed;
 
         bool grounded = _cc.isGrounded;
+        IsGrounded = grounded;
         if (grounded) _lastGroundedTime = Time.time;
 
         float accel = acceleration * (grounded ? 1f : airControl);

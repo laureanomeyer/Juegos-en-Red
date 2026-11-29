@@ -2133,6 +2133,22 @@ PrefabInstance:
       propertyPath: sceneViewId
       value: 18
       objectReference: {fileID: 0}
+    - target: {fileID: 4901820998030760527, guid: af4942549582dff419363171fdc7749c, type: 3}
+      propertyPath: Synchronization
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4901820998030760527, guid: af4942549582dff419363171fdc7749c, type: 3}
+      propertyPath: OwnershipTransfer
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4901820998030760527, guid: af4942549582dff419363171fdc7749c, type: 3}
+      propertyPath: ObservedComponents.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4901820998030760527, guid: af4942549582dff419363171fdc7749c, type: 3}
+      propertyPath: 'ObservedComponents.Array.data[1]'
+      value: 
+      objectReference: {fileID: 530282579}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2143,6 +2159,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2986367077172409074, guid: af4942549582dff419363171fdc7749c, type: 3}
   m_PrefabInstance: {fileID: 530282577}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &530282579 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4548560136141671328, guid: af4942549582dff419363171fdc7749c, type: 3}
+  m_PrefabInstance: {fileID: 530282577}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64179f3720bbfe947b7724caa67b7c1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonUnityNetworking::Photon.Pun.PhotonRigidbodyView
 --- !u!1 &558047160
 GameObject:
   m_ObjectHideFlags: 0
@@ -2256,6 +2283,22 @@ PrefabInstance:
       propertyPath: sceneViewId
       value: 17
       objectReference: {fileID: 0}
+    - target: {fileID: 5864159773414143203, guid: c83cfd9f690e1ca4099a41761a551d0e, type: 3}
+      propertyPath: Synchronization
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5864159773414143203, guid: c83cfd9f690e1ca4099a41761a551d0e, type: 3}
+      propertyPath: OwnershipTransfer
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5864159773414143203, guid: c83cfd9f690e1ca4099a41761a551d0e, type: 3}
+      propertyPath: ObservedComponents.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5864159773414143203, guid: c83cfd9f690e1ca4099a41761a551d0e, type: 3}
+      propertyPath: 'ObservedComponents.Array.data[1]'
+      value: 
+      objectReference: {fileID: 578966815}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2266,6 +2309,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2919236669215931951, guid: c83cfd9f690e1ca4099a41761a551d0e, type: 3}
   m_PrefabInstance: {fileID: 578966813}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &578966815 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: -5195088079672262011, guid: c83cfd9f690e1ca4099a41761a551d0e, type: 3}
+  m_PrefabInstance: {fileID: 578966813}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64179f3720bbfe947b7724caa67b7c1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonUnityNetworking::Photon.Pun.PhotonRigidbodyView
 --- !u!1 &588898241
 GameObject:
   m_ObjectHideFlags: 0
@@ -4538,6 +4592,22 @@ PrefabInstance:
       propertyPath: sceneViewId
       value: 21
       objectReference: {fileID: 0}
+    - target: {fileID: 5864159773414143203, guid: c83cfd9f690e1ca4099a41761a551d0e, type: 3}
+      propertyPath: Synchronization
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5864159773414143203, guid: c83cfd9f690e1ca4099a41761a551d0e, type: 3}
+      propertyPath: OwnershipTransfer
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5864159773414143203, guid: c83cfd9f690e1ca4099a41761a551d0e, type: 3}
+      propertyPath: ObservedComponents.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5864159773414143203, guid: c83cfd9f690e1ca4099a41761a551d0e, type: 3}
+      propertyPath: 'ObservedComponents.Array.data[1]'
+      value: 
+      objectReference: {fileID: 884028071}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4548,6 +4618,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2919236669215931951, guid: c83cfd9f690e1ca4099a41761a551d0e, type: 3}
   m_PrefabInstance: {fileID: 884028069}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &884028071 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: -5195088079672262011, guid: c83cfd9f690e1ca4099a41761a551d0e, type: 3}
+  m_PrefabInstance: {fileID: 884028069}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64179f3720bbfe947b7724caa67b7c1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonUnityNetworking::Photon.Pun.PhotonRigidbodyView
 --- !u!1 &905007297
 GameObject:
   m_ObjectHideFlags: 0
@@ -5103,6 +5184,22 @@ PrefabInstance:
       propertyPath: sceneViewId
       value: 19
       objectReference: {fileID: 0}
+    - target: {fileID: 2684164282129744391, guid: 8d7ee3882b3f99a4b832ff01b892c339, type: 3}
+      propertyPath: Synchronization
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2684164282129744391, guid: 8d7ee3882b3f99a4b832ff01b892c339, type: 3}
+      propertyPath: OwnershipTransfer
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2684164282129744391, guid: 8d7ee3882b3f99a4b832ff01b892c339, type: 3}
+      propertyPath: ObservedComponents.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2684164282129744391, guid: 8d7ee3882b3f99a4b832ff01b892c339, type: 3}
+      propertyPath: 'ObservedComponents.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1071316526}
     - target: {fileID: 7464439386861732872, guid: 8d7ee3882b3f99a4b832ff01b892c339, type: 3}
       propertyPath: m_Name
       value: CajaPeso_01
@@ -5157,6 +5254,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7844378565358673586, guid: 8d7ee3882b3f99a4b832ff01b892c339, type: 3}
   m_PrefabInstance: {fileID: 1071316524}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1071316526 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: -4274927621513296401, guid: 8d7ee3882b3f99a4b832ff01b892c339, type: 3}
+  m_PrefabInstance: {fileID: 1071316524}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64179f3720bbfe947b7724caa67b7c1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonUnityNetworking::Photon.Pun.PhotonRigidbodyView
 --- !u!1001 &1087951294
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6136,6 +6244,22 @@ PrefabInstance:
       propertyPath: sceneViewId
       value: 20
       objectReference: {fileID: 0}
+    - target: {fileID: 4901820998030760527, guid: af4942549582dff419363171fdc7749c, type: 3}
+      propertyPath: Synchronization
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4901820998030760527, guid: af4942549582dff419363171fdc7749c, type: 3}
+      propertyPath: OwnershipTransfer
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4901820998030760527, guid: af4942549582dff419363171fdc7749c, type: 3}
+      propertyPath: ObservedComponents.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4901820998030760527, guid: af4942549582dff419363171fdc7749c, type: 3}
+      propertyPath: 'ObservedComponents.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1396909655}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6146,6 +6270,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2986367077172409074, guid: af4942549582dff419363171fdc7749c, type: 3}
   m_PrefabInstance: {fileID: 1396909653}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1396909655 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4548560136141671328, guid: af4942549582dff419363171fdc7749c, type: 3}
+  m_PrefabInstance: {fileID: 1396909653}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64179f3720bbfe947b7724caa67b7c1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonUnityNetworking::Photon.Pun.PhotonRigidbodyView
 --- !u!1 &1463030297
 GameObject:
   m_ObjectHideFlags: 0
@@ -7503,6 +7638,22 @@ PrefabInstance:
       propertyPath: sceneViewId
       value: 16
       objectReference: {fileID: 0}
+    - target: {fileID: 2684164282129744391, guid: 8d7ee3882b3f99a4b832ff01b892c339, type: 3}
+      propertyPath: Synchronization
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2684164282129744391, guid: 8d7ee3882b3f99a4b832ff01b892c339, type: 3}
+      propertyPath: OwnershipTransfer
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2684164282129744391, guid: 8d7ee3882b3f99a4b832ff01b892c339, type: 3}
+      propertyPath: ObservedComponents.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2684164282129744391, guid: 8d7ee3882b3f99a4b832ff01b892c339, type: 3}
+      propertyPath: 'ObservedComponents.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1757003416}
     - target: {fileID: 7464439386861732872, guid: 8d7ee3882b3f99a4b832ff01b892c339, type: 3}
       propertyPath: m_Name
       value: CajaPeso_01
@@ -7569,6 +7720,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7844378565358673586, guid: 8d7ee3882b3f99a4b832ff01b892c339, type: 3}
   m_PrefabInstance: {fileID: 1757003414}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1757003416 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: -4274927621513296401, guid: 8d7ee3882b3f99a4b832ff01b892c339, type: 3}
+  m_PrefabInstance: {fileID: 1757003414}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64179f3720bbfe947b7724caa67b7c1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonUnityNetworking::Photon.Pun.PhotonRigidbodyView
 --- !u!1 &1774590759
 GameObject:
   m_ObjectHideFlags: 0
