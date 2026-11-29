@@ -190,7 +190,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 489827904286797781, guid: fddf2a28d8d83124e838f4ef5c61d11e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -5.52085
+      value: -5.4532
       objectReference: {fileID: 0}
     - target: {fileID: 489827904286797781, guid: fddf2a28d8d83124e838f4ef5c61d11e, type: 3}
       propertyPath: m_LocalPosition.y
@@ -198,7 +198,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 489827904286797781, guid: fddf2a28d8d83124e838f4ef5c61d11e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -5.214
+      value: -2.199
       objectReference: {fileID: 0}
     - target: {fileID: 489827904286797781, guid: fddf2a28d8d83124e838f4ef5c61d11e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -605,7 +605,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2653374414211062745, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.0485679
+      value: 0.28
       objectReference: {fileID: 0}
     - target: {fileID: 2653374414211062745, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1194,15 +1194,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2653374414211062745, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -5.52085
+      value: -5.444
       objectReference: {fileID: 0}
     - target: {fileID: 2653374414211062745, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.66
+      value: 0.579
       objectReference: {fileID: 0}
     - target: {fileID: 2653374414211062745, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.79
+      value: -2.0035
       objectReference: {fileID: 0}
     - target: {fileID: 2653374414211062745, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1235,10 +1235,6 @@ PrefabInstance:
     - target: {fileID: 8420893426090457824, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
       propertyPath: m_Name
       value: PaintingWall
-      objectReference: {fileID: 0}
-    - target: {fileID: 8874746963285342901, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
-      propertyPath: sceneViewId
-      value: 7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

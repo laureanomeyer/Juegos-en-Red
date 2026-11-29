@@ -23,7 +23,7 @@ public class ThrowController : MonoBehaviour
     public float Charge01 =>
         Mathf.Clamp01((_heldTime - tapThreshold) / Mathf.Max(0.01f, maxChargeTime - tapThreshold));
 
-    /* Sistema de arrojado de objetos. no lo usamos por ahora
+     //Sistema de arrojado de objetos. no lo usamos por ahora
    
     void OnEnable() => dropAction.action.Enable();
 
@@ -59,5 +59,5 @@ public class ThrowController : MonoBehaviour
         _charging = false;
         _heldTime = 0f;
     }
-    */
+    
 }

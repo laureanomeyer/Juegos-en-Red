@@ -55,7 +55,7 @@
                     "name": "Drop",
                     "type": "Button",
                     "id": "e40cea71-1563-4910-a68c-d81bc2d9a303",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
