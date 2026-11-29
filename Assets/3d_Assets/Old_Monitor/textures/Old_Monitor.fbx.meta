@@ -3,32 +3,7 @@ guid: cbebae818751b2e47a46b79681188efa
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects:
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: matrix-356024
-    second: {fileID: 2800000, guid: 4f36a673da74c4045a3abdcf516be73a, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: monitor1_Ceramic Polished_BaseColor
-    second: {fileID: 2800000, guid: 8f4c0810199b9114e8b64371e240d321, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: monitor1_Ceramic Polished_Metallic
-    second: {fileID: 2800000, guid: e7653bb6692ac3e4b861efa1622e327b, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: monitor1_Ceramic Polished_Normal
-    second: {fileID: 2800000, guid: cc174dea0988f1f49befd5ecf6a6cf7f, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: monitor1_Ceramic Polished_Roughness
-    second: {fileID: 2800000, guid: a0c92323387fc6947b729ff7e75a71aa, type: 3}
+  externalObjects: {}
   materials:
     materialImportMode: 2
     materialName: 0
