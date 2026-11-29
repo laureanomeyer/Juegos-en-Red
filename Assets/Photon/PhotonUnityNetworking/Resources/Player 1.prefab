@@ -268,6 +268,10 @@ MonoBehaviour:
   cam: {fileID: 5537577148257750884}
   input: {fileID: 7954180533714370669}
   recorder: {fileID: 1639157498171158040}
+  bodyParts:
+  - {fileID: 5116946255027834699}
+  - {fileID: 6146134856002951938}
+  - {fileID: 2760596935592908019}
 --- !u!114 &5293722730529578278
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -695,8 +699,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimationController
   animator: {fileID: 8161092535861180024}
   movement: {fileID: 7000653156501529330}
-  speedDamp: 0.1
-  airTimeToFall: 0.1
 --- !u!1 &5092952740667968340
 GameObject:
   m_ObjectHideFlags: 0
@@ -924,7 +926,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: bcd02d23781635d4e86cce64531bb0b0, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.84
+      value: -0.983
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: bcd02d23781635d4e86cce64531bb0b0, type: 3}
       propertyPath: m_LocalPosition.z
@@ -966,6 +968,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Robot
       objectReference: {fileID: 0}
+    - target: {fileID: 6473130295658544067, guid: bcd02d23781635d4e86cce64531bb0b0, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -977,6 +983,21 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1135376859139314757}
   m_SourcePrefab: {fileID: 100100000, guid: bcd02d23781635d4e86cce64531bb0b0, type: 3}
+--- !u!1 &2760596935592908019 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6473130295658544067, guid: bcd02d23781635d4e86cce64531bb0b0, type: 3}
+  m_PrefabInstance: {fileID: 9194857286521581360}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &5116946255027834699 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4078495989134319739, guid: bcd02d23781635d4e86cce64531bb0b0, type: 3}
+  m_PrefabInstance: {fileID: 9194857286521581360}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &6146134856002951938 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -6137908304301247438, guid: bcd02d23781635d4e86cce64531bb0b0, type: 3}
+  m_PrefabInstance: {fileID: 9194857286521581360}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &8312475228106838625 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: bcd02d23781635d4e86cce64531bb0b0, type: 3}

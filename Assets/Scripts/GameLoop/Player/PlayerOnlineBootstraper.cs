@@ -14,6 +14,7 @@ public class PlayerOnlineBootstraper : MonoBehaviour
     [SerializeField] private Camera cam;
     [SerializeField] private PlayerInput input;
     [SerializeField] private Recorder recorder;
+    [SerializeField] private GameObject[] bodyParts;
 
     private PhotonView view;
 
@@ -35,6 +36,13 @@ public class PlayerOnlineBootstraper : MonoBehaviour
             input.enabled = false;
             recorder.enabled = false;
             if (cam.TryGetComponent(out AudioListener listener)) listener.enabled = false;
+        }
+        else
+        {
+            foreach (var bodyPart in bodyParts)
+            {
+                bodyPart.SetActive(false);
+            }
         }
     }
 }
