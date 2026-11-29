@@ -9,8 +9,8 @@ public class PlayerAnimationController : MonoBehaviourPun
     [Tooltip("Tiempo en el aire antes de pasar a la animación de salto (evita parpadeos en rampas)")]
     [SerializeField] float airTimeToFall = 0.1f;
 
-    static readonly int SpeedHash = Animator.StringToHash("Speed");
-    static readonly int GroundedHash = Animator.StringToHash("Grounded");
+    static readonly int SpeedHash = Animator.StringToHash("speed");
+    static readonly int GroundedHash = Animator.StringToHash("isJumping");
 
     float _airTime;
 
