@@ -6,21 +6,18 @@ public class WeightCube : PickableObject
     [SerializeField, Range(1, 3)] int plateWeight = 1;
 
     public int PlateWeight => plateWeight;
-    public bool IsHeldByAnyone => IsHeld || (_lock != null && _lock.LockedByOther);
+    public bool IsHeldByAnyone => IsHeld || (Lock != null && Lock.LockedByOther);
     public event Action<WeightCube> HeldChanged;
-
-    UseLock _lock;
 
     protected override void Awake()
     {
-        base.Awake();
-        _lock = GetComponent<UseLock>();
-        if (_lock != null) _lock.LockedByOtherChanged += HandleLockedByOtherChanged;
+        base.Awake();   // acá PickableObject ya busca el UseLock
+        if (Lock != null) Lock.LockedByOtherChanged += HandleLockedByOtherChanged;
     }
 
     void OnDestroy()
     {
-        if (_lock != null) _lock.LockedByOtherChanged -= HandleLockedByOtherChanged;
+        if (Lock != null) Lock.LockedByOtherChanged -= HandleLockedByOtherChanged;
     }
 
     public override void OnPickedUp(HandsHolder holder)

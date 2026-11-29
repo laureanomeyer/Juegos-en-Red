@@ -86,4 +86,16 @@ public class NewPlayerMovement : MonoBehaviour
         Vector3 motion = _horizontalVel + Vector3.up * _verticalVel;
         _cc.Move(motion * Time.deltaTime);
     }
+    // Lo usa el laberinto (trampas). Apaga el CharacterController para poder mover el transform.
+    public void Teleport(Vector3 position, Quaternion rotation)
+    {
+        if (hands != null && hands.IsHolding) hands.Drop();
+
+        _cc.enabled = false;
+        transform.SetPositionAndRotation(position, rotation);
+        _cc.enabled = true;
+
+        _horizontalVel = Vector3.zero;
+        _verticalVel = 0f;
+    }
 }

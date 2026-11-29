@@ -287,6 +287,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HandsHolder
   holdPoint: {fileID: 8296722690382463123}
   playerColliders: []
+  debugLogs: 0
   followStrength: 25
   maxSpeed: 15
   rotationStrength: 15
@@ -294,6 +295,9 @@ MonoBehaviour:
   minSpeedMultiplier: 0.5
   arriveDistance: 0.6
   arriveTimeout: 2
+  keepAwayFromBody: 0
+  minHorizontalDistance: 1.2
+  minHeightAboveFeet: 0.7
   minThrowSpeed: 4
   maxThrowSpeed: 32
   heavyThrowFactor: 0.35
@@ -820,7 +824,7 @@ Camera:
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 63
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
