@@ -69,6 +69,7 @@ public class Interactor : MonoBehaviour
     {
         if (InputLocked) { InteractWhileLocked?.Invoke(); return; }
         if (_interactable != null) _interactable.Interact(this);
+        else if (hands.IsHolding) hands.Drop();
         else if (_pickable != null) hands.PickUp(_pickable);
     }
 

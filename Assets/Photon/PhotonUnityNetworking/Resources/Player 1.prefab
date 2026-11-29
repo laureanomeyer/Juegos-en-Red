@@ -222,6 +222,7 @@ GameObject:
   - component: {fileID: 393591962461138002}
   - component: {fileID: 692922939308947694}
   - component: {fileID: 3044739020431312503}
+  - component: {fileID: -8661368533178557826}
   m_Layer: 0
   m_Name: Player 1
   m_TagString: Untagged
@@ -592,9 +593,9 @@ AudioSource:
   Priority: 128
   DopplerLevel: 1
   MinDistance: 1
-  MaxDistance: 500
+  MaxDistance: 8
   Pan2D: 0
-  rolloffMode: 0
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -699,6 +700,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimationController
   animator: {fileID: 8161092535861180024}
   movement: {fileID: 7000653156501529330}
+--- !u!114 &-8661368533178557826
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5039172751302111252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3b2f5336e8439c48a598dd3c308fbb5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RadioPushToTalk
+  recorder: {fileID: 1639157498171158040}
+  speakerSource: {fileID: 393591962461138002}
+  talkKey: 31
 --- !u!1 &5092952740667968340
 GameObject:
   m_ObjectHideFlags: 0
