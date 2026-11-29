@@ -4338,12 +4338,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3383415132486316674, guid: fddf2a28d8d83124e838f4ef5c61d11e, type: 3}
+      propertyPath: sceneViewId
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 5444250306646628809, guid: fddf2a28d8d83124e838f4ef5c61d11e, type: 3}
+      propertyPath: sceneViewId
+      value: 7
+      objectReference: {fileID: 0}
     - target: {fileID: 7568168310951036412, guid: fddf2a28d8d83124e838f4ef5c61d11e, type: 3}
       propertyPath: m_Name
       value: Paint1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 6532707500360631284, guid: fddf2a28d8d83124e838f4ef5c61d11e, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: fddf2a28d8d83124e838f4ef5c61d11e, type: 3}
