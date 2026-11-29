@@ -10,6 +10,11 @@ public class PickableObject : MonoBehaviour, IPickable
     UseLock _lock;          // opcional: si no está, el objeto nunca queda bloqueado
     HandsHolder _holder;    // quién lo tiene en la mano (solo el jugador local)
 
+    // Para las clases hijas (WeightCube, etc.): el mismo candado, sin declarar otro campo
+    protected UseLock Lock => _lock;
+
+
+
     public Rigidbody Body { get; private set; }
     public string Prompt => prompt;
     public float Weight => weight;
