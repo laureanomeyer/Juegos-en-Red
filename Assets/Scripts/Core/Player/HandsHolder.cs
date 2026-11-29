@@ -1,9 +1,10 @@
-// HandsHolder.cs (en el jugador, con un hijo "HoldPoint" frente a la cámara, algo bajo)
+// HandsHolder.cs (en el jugador, con un hijo "HoldPoint" de la cámara, frente a ella y algo bajo)
 using System.Collections;
 using UnityEngine;
 
 public class HandsHolder : MonoBehaviour
 {
+    [Tooltip("Hijo de la cámara. Su posición y rotación locales definen dónde queda el objeto respecto de la mirada")]
     [SerializeField] Transform holdPoint;
     [Tooltip("Se completa solo al iniciar con TODOS los colliders del jugador (CharacterController y los de sus hijos). No hace falta cargarlo.")]
     [SerializeField] Collider[] playerColliders;   // para ignorar colisión con el objeto agarrado
@@ -17,14 +18,14 @@ public class HandsHolder : MonoBehaviour
     [SerializeField] float arriveDistance = 0.6f;   // a esta distancia se considera "llegó a la mano"
     [SerializeField] float arriveTimeout = 2f;      // si no llega en este tiempo, se suelta
 
-    [Header("Posición segura (opcional)")]
-    [Tooltip("APAGADO = el objeto sigue exactamente al HoldPoint, como en el sistema original. " +
-             "Encendido = además se mantiene lejos del cuerpo y sobre el piso al mirar hacia abajo.")]
-    [SerializeField] bool keepAwayFromBody = false;
-    [Tooltip("Distancia horizontal mínima entre el jugador y el objeto. Subirla con objetos grandes")]
-    [SerializeField] float minHorizontalDistance = 1.2f;
-    [Tooltip("Altura mínima del objeto sobre los pies del jugador")]
-    [SerializeField] float minHeightAboveFeet = 0.7f;
+    [Header("Inclinación de la mano")]
+    [Tooltip("El objeto sigue la mirada, pero sin inclinarse más allá de los límites de abajo. " +
+             "Así no se pega a la cámara ni queda bajo los pies al mirar casi vertical.")]
+    [SerializeField] bool limitPitch = true;
+    [Tooltip("Grados máximos hacia abajo que sigue la mirada")]
+    [SerializeField, Range(0f, 89f)] float maxLookDown = 45f;
+    [Tooltip("Grados máximos hacia arriba que sigue la mirada")]
+    [SerializeField, Range(0f, 89f)] float maxLookUp = 60f;
 
     [Header("Lanzamiento")]
     [SerializeField] float minThrowSpeed = 4f;     // velocidad con carga mínima
@@ -45,12 +46,15 @@ public class HandsHolder : MonoBehaviour
     IPickable _held;
     Rigidbody _rb;
     Collider[] _heldColliders;
+    Transform _cam;   // la cámara: padre del HoldPoint
 
     void Awake()
     {
         // Todos los colliders del jugador (el CharacterController y cualquier otro en sus hijos),
         // sin depender de que estén cargados a mano en el Inspector
         playerColliders = transform.root.GetComponentsInChildren<Collider>(true);
+
+        _cam = holdPoint != null ? holdPoint.parent : null;
     }
 
     public void PickUp(IPickable pickable)
@@ -59,7 +63,6 @@ public class HandsHolder : MonoBehaviour
         _held = pickable;
         _rb = pickable.Body;
         _heldColliders = _rb.GetComponentsInChildren<Collider>();
-        playerColliders = transform.root.GetComponentsInChildren<Collider>(true);
         _rb.interpolation = RigidbodyInterpolation.Interpolate;
         _rb.WakeUp();
         _arrived = false;
@@ -86,8 +89,8 @@ public class HandsHolder : MonoBehaviour
         _heldColliders = null;
 
         // La colisión con el jugador NO se reactiva todavía: si el objeto se soltó encima
-        // del jugador (por ejemplo mirando hacia abajo), reactivarla de golpe lo expulsa
-        // con una fuerza enorme y deja al jugador trabado. Se reactiva cuando ya no se superponen.
+        // del jugador, reactivarla de golpe lo expulsa con una fuerza enorme y deja al jugador
+        // trabado. Se reactiva cuando ya no se superponen.
         StartCoroutine(RestoreCollisionWhenClear(rb, colliders));
     }
 
@@ -102,6 +105,7 @@ public class HandsHolder : MonoBehaviour
         float speed = Mathf.Lerp(minThrowSpeed, maxThrowSpeed, charge01)
                       * Mathf.Lerp(1f, heavyThrowFactor, weight);
 
+        // El lanzamiento sale hacia donde mirás de verdad, sin el límite de inclinación
         rb.linearVelocity = holdPoint.forward * speed;
         rb.angularVelocity = Random.onUnitSphere * throwSpin * charge01;
     }
@@ -110,8 +114,9 @@ public class HandsHolder : MonoBehaviour
     {
         if (!IsHolding) return;
 
-        Vector3 target = keepAwayFromBody ? GetSafeTarget() : holdPoint.position;
-        Vector3 toTarget = target - _rb.position;
+        GetHoldPose(out Vector3 targetPosition, out Quaternion targetRotation);
+
+        Vector3 toTarget = targetPosition - _rb.position;
         float dist = toTarget.magnitude;
 
         if (!_arrived && dist < arriveDistance) _arrived = true;
@@ -127,36 +132,36 @@ public class HandsHolder : MonoBehaviour
         _rb.linearVelocity = Vector3.ClampMagnitude(desiredVel, maxSpeed);
 
         // Rotación suave hacia la orientación de la mano
-        Quaternion delta = holdPoint.rotation * Quaternion.Inverse(_rb.rotation);
+        Quaternion delta = targetRotation * Quaternion.Inverse(_rb.rotation);
         delta.ToAngleAxis(out float angle, out Vector3 axis);
         if (angle > 180f) angle -= 360f;
         if (Mathf.Abs(angle) > 0.01f && axis.sqrMagnitude > 0.001f)
             _rb.angularVelocity = axis.normalized * (angle * Mathf.Deg2Rad * rotationStrength * heavy);
     }
 
-    // El HoldPoint sigue a la cámara; al mirar hacia abajo quedaría debajo (o dentro) del jugador.
-    // Acá se corrige: el objeto siempre queda a una distancia mínima del cuerpo y por encima del piso.
-    Vector3 GetSafeTarget()
+    // Pose a la que tiende el objeto: sigue la mirada, con la inclinación limitada.
+    // Al mirar casi vertical, el objeto se queda a 45° delante tuyo en lugar de pegarse
+    // a la cámara o ir a los pies (que es lo que producía el cruce visual y los choques).
+    void GetHoldPose(out Vector3 position, out Quaternion rotation)
     {
-        Vector3 target = holdPoint.position;
-        if (playerColliders == null || playerColliders.Length == 0 || playerColliders[0] == null) return target;
-
-        Bounds body = playerColliders[0].bounds;
-        for (int i = 1; i < playerColliders.Length; i++)
-            if (playerColliders[i] != null) body.Encapsulate(playerColliders[i].bounds);
-
-        Vector3 flat = target - body.center;
-        flat.y = 0f;
-
-        if (flat.magnitude < minHorizontalDistance)
+        if (!limitPitch || _cam == null)
         {
-            Vector3 dir = flat.sqrMagnitude > 0.0001f ? flat.normalized : transform.forward;
-            target.x = body.center.x + dir.x * minHorizontalDistance;
-            target.z = body.center.z + dir.z * minHorizontalDistance;
+            position = holdPoint.position;
+            rotation = holdPoint.rotation;
+            return;
         }
 
-        target.y = Mathf.Max(target.y, body.min.y + minHeightAboveFeet);
-        return target;
+        // En Unity, ángulo X positivo = mirando hacia abajo
+        float pitch = Mathf.DeltaAngle(0f, _cam.eulerAngles.x);
+        pitch = Mathf.Clamp(pitch, -maxLookUp, maxLookDown);
+
+        Quaternion look = Quaternion.Euler(pitch, _cam.eulerAngles.y, 0f);
+
+        // lossyScale: si el jugador está escalado (ej: 0.5) la distancia real a la mano también lo está
+        Vector3 offset = Vector3.Scale(holdPoint.localPosition, _cam.lossyScale);
+
+        position = _cam.position + look * offset;
+        rotation = look * holdPoint.localRotation;
     }
 
     IEnumerator RestoreCollisionWhenClear(Rigidbody rb, Collider[] objectColliders)
