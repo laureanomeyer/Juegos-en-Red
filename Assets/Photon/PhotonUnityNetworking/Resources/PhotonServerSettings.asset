@@ -48,6 +48,7 @@ MonoBehaviour:
   - RPC_UseDenied
   - RPC_RequestInsert
   - RPC_RequestRemove
+  - RPC_VoiceState
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 0
