@@ -224,6 +224,7 @@ GameObject:
   - component: {fileID: 3044739020431312503}
   - component: {fileID: -8661368533178557826}
   - component: {fileID: 8256808278395266800}
+  - component: {fileID: 1196783045162667007}
   m_Layer: 0
   m_Name: Player 1
   m_TagString: Untagged
@@ -736,6 +737,21 @@ MonoBehaviour:
   radio: {fileID: -8661368533178557826}
   firstPersonRadio: {fileID: 6993333395114456945}
   worldRadio: {fileID: 3770288568269226785}
+--- !u!114 &1196783045162667007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5039172751302111252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25dd7ebc27bb1f44ca941740091af01a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VoiceDebugHUD
+  recorder: {fileID: 1639157498171158040}
+  speaker: {fileID: 692922939308947694}
+  speakerSource: {fileID: 393591962461138002}
 --- !u!1 &5092952740667968340
 GameObject:
   m_ObjectHideFlags: 0
