@@ -66,6 +66,23 @@ public class PlayerPositionSync : MonoBehaviourPun
         return true;
     }
 
+    // Reinicio de partida: olvidar la posición (local y en el servidor) para aparecer en el spawn.
+    // A diferencia de ClearLocalPose, mantiene el slot (capa / puerta).
+    public static void ForgetPose()
+    {
+        if (PhotonNetwork.InRoom)
+            PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable
+            {
+                { POS_KEY, null },
+                { ROT_KEY, null },
+                { ROOM_KEY, null }
+            });
+
+        PhotonNetwork.LocalPlayer.CustomProperties.Remove(POS_KEY);
+        PhotonNetwork.LocalPlayer.CustomProperties.Remove(ROT_KEY);
+        PhotonNetwork.LocalPlayer.CustomProperties.Remove(ROOM_KEY);
+    }
+
     // Sala nueva: no arrastrar la posición de la sala anterior.
     public static void ClearLocalPose()
     {

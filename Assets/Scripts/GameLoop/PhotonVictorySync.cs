@@ -4,23 +4,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
-// NETWORKING. Sincroniza la victoria y el reinicio de la partida.
-//
-// - "victory" en las propiedades de la sala: quien se reconecta durante la pantalla de victoria la ve igual.
-// - El Master declara la victoria y, al terminar la cuenta regresiva, reinicia:
-//     1) DestroyAll(): borra los jugadores y limpia la caché de la sala (si no, un jugador
-//        que se reconecte después vería jugadores duplicados).
-//     2) Pone en null el estado de todos los puzzles y victory = false.
-// - Cada cliente, al recibir victory = false, recarga la escena por su cuenta: PUN no avisa a los demás
-//   si el Master recarga la MISMA escena (el nombre de escena en la sala no cambia).
-//
-// No necesita PhotonView (solo usa propiedades de la sala). Va junto a VictoryCondition.
 [RequireComponent(typeof(VictoryCondition))]
 public class PhotonVictorySync : MonoBehaviourPunCallbacks
 {
     const string VictoryKey = "victory";
-
-    // Prefijos de las propiedades de los puzzles (ver los otros Photon...Sync)
     static readonly string[] GameKeyPrefixes = { "slot_", "use_", "plate_", "puzzle_", "traps_" };
 
     [SerializeField] bool debugLogs;
@@ -45,15 +32,12 @@ public class PhotonVictorySync : MonoBehaviourPunCallbacks
     }
 
     void Start() => ApplyState();
-
-    // ───────────── Victoria ─────────────
     void HandleVictoryRequested()
     {
         if (!PhotonNetwork.InRoom) { _victory.ApplyVictory(true); return; }
         TryDeclareVictory();
     }
 
-    // Todos los clientes llegan a la misma conclusión (los puzzles están sincronizados), pero escribe solo el Master
     void TryDeclareVictory()
     {
         if (!PhotonNetwork.InRoom || !PhotonNetwork.IsMasterClient) return;
@@ -63,7 +47,6 @@ public class PhotonVictorySync : MonoBehaviourPunCallbacks
         PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { VictoryKey, true } });
     }
 
-    // ───────────── Reinicio ─────────────
     void HandleRestartRequested()
     {
         if (!PhotonNetwork.InRoom) { SceneManager.LoadScene(SceneManager.GetActiveScene().name); return; }
@@ -93,7 +76,6 @@ public class PhotonVictorySync : MonoBehaviourPunCallbacks
         return false;
     }
 
-    // ───────────── Estado replicado ─────────────
     public override void OnRoomPropertiesUpdate(Hashtable changed)
     {
         if (!changed.ContainsKey(VictoryKey)) return;
@@ -101,17 +83,16 @@ public class PhotonVictorySync : MonoBehaviourPunCallbacks
         bool wasVictory = _victory.IsVictory;
         ApplyState();
 
-        // Se terminó la victoria: cada uno recarga la escena (vuelven a la sala central con todo reiniciado)
         if (wasVictory && !ReadVictory())
         {
             Log("recargando escena");
+            PlayerPositionSync.ForgetPose();
             PhotonNetwork.LoadLevel(SceneManager.GetActiveScene().name);
         }
     }
 
     public override void OnJoinedRoom() => ApplyState();
 
-    // Si el Master se va en el medio, el nuevo retoma: declara la victoria o termina el reinicio
     public override void OnMasterClientSwitched(Player newMasterClient)
     {
         if (!PhotonNetwork.IsMasterClient) return;
