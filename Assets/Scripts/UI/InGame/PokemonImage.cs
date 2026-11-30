@@ -1,42 +1,58 @@
 using TMPro;
+using Unity.Services.RemoteConfig;
 using UnityEngine;
 using UnityEngine.UI;
 
-// GAME LOOP / UI. Muestra el sprite de un Pokémon (PokeAPI) en una Image de un Canvas.
-// Va directamente en el objeto Image: el RequireComponent lo agrega si falta
-// y el script lo toma solo, no hay nada que arrastrar.
-//
-// Sirve para la consola: cada jugador ve su propia UI, y como el número de Pokémon
-// está en el prefab, no hace falta sincronizar nada por red.
 [RequireComponent(typeof(Image))]
 public class PokemonImage : MonoBehaviour
 {
-    [Tooltip("Número de Pokédex (ej: 25 = Pikachu). Usá los mismos que los cuadros")]
-    [SerializeField] int pokemonId = 25;
-    [Tooltip("Opcional: texto donde mostrar el nombre del Pokémon")]
+    [SerializeField] string remoteKey;
+    [SerializeField] int fallbackId = 4;
     [SerializeField] TMP_Text nameLabel;
 
     Image _image;
+    int _request;
 
     void Awake()
     {
         _image = GetComponent<Image>();
-        _image.preserveAspect = true;   // el sprite no se estira al tamaño del rectángulo
-        _image.enabled = false;         // oculta hasta que llegue la imagen
+        _image.preserveAspect = true;
+        _image.enabled = false;
     }
 
-    void Start()
+    void OnEnable()
     {
-        PokemonService.Instance.Get(pokemonId, Apply);
+        RemoteConfigService.Instance.FetchCompleted += OnFetchCompleted;
+        Refresh();
+    }
+
+    void OnDisable()
+    {
+        if (RemoteConfigService.Instance != null)
+            RemoteConfigService.Instance.FetchCompleted -= OnFetchCompleted;
+    }
+
+    void OnFetchCompleted(ConfigResponse _) => Refresh();
+
+    void Refresh()
+    {
+        int id = RemoteIds.Get(remoteKey, fallbackId);
+        if (id <= 0) return;
+
+        _image.enabled = false;
+        int request = ++_request;
+        PokemonService.Instance.Get(id, data =>
+        {
+            if (this == null || request != _request) return;
+            Apply(data);
+        });
     }
 
     void Apply(PokemonData data)
     {
-        if (this == null || data == null) return;   // la UI ya no existe, o falló la descarga
-
+        if (data == null) return;
         _image.sprite = data.Sprite;
         _image.enabled = true;
-
         if (nameLabel != null) nameLabel.text = data.DisplayName;
     }
 }

@@ -1,3 +1,4 @@
+using Unity.Services.RemoteConfig;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -14,15 +15,15 @@ public class NewPlayerMovement : MonoBehaviour
     [SerializeField] HandsHolder hands;       
 
     [Header("Velocidad")]
-    [SerializeField] float walkSpeed = 4f;
-    [SerializeField] float sprintSpeed = 7f;
-    [SerializeField] float acceleration = 12f;     // qué tan rápido llega a la velocidad objetivo
-    [SerializeField] float airControl = 0.4f;      // 0..1, control en el aire
+    private float walkSpeed;
+    private float sprintSpeed;
+    [SerializeField] float acceleration = 12f;
+    [SerializeField] float airControl = 0.4f;      
 
     [Header("Salto y gravedad")]
     [SerializeField] float jumpHeight = 1.2f;
     [SerializeField] float gravity = -20f;
-    [SerializeField] float coyoteTime = 0.12f;     // margen para saltar justo después de caer de un borde
+    [SerializeField] float coyoteTime = 0.12f;
 
     [Header("Cargando objetos")]
     [Tooltip("Si es true, no se puede correr mientras llevás algo en las manos")]
@@ -37,7 +38,11 @@ public class NewPlayerMovement : MonoBehaviour
     public float HorizontalSpeed => _horizontalVel.magnitude;
     public bool IsGrounded { get; private set; }
 
-    void Awake() => _cc = GetComponent<CharacterController>();
+    void Awake()
+    {
+        _cc = GetComponent<CharacterController>();
+        RemoteConfigService.Instance.FetchCompleted += AplicarVelocidad;
+    }
 
     void OnEnable()
     {
@@ -97,5 +102,10 @@ public class NewPlayerMovement : MonoBehaviour
 
         _horizontalVel = Vector3.zero;
         _verticalVel = 0f;
+    }
+    void AplicarVelocidad(ConfigResponse response)
+    {
+        walkSpeed = RemoteConfigService.Instance.appConfig.GetFloat("General_Speed", 4f);
+        sprintSpeed = RemoteConfigService.Instance.appConfig.GetFloat("Sprint_Speed", 7f);
     }
 }

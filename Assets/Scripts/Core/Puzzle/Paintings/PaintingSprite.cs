@@ -1,41 +1,59 @@
+using Unity.Services.RemoteConfig;
 using UnityEngine;
 
-// GAME LOOP. Muestra el sprite de un Pokémon (PokeAPI) sobre una cara del cuadro.
-// El sprite lo dibuja un SpriteRenderer en un hijo del cuadro, pegado a la cara frontal.
-// No necesita red: el número de Pokémon está en el prefab, así los dos jugadores ven lo mismo.
 public class PaintingSprite : MonoBehaviour
 {
-    [Tooltip("Número de Pokédex (ej: 25 = Pikachu). Si es 0 se usa el Id del PaintingObject")]
-    [SerializeField] int pokemonId;
-    [Tooltip("Hijo con SpriteRenderer, pegado a la cara frontal del cuadro")]
+    [SerializeField] string remoteKey;
     [SerializeField] SpriteRenderer target;
-    [Tooltip("Tamaño con el que se ve el sprite, en unidades del mundo (no depende de la escala del cuadro)")]
     [SerializeField] float worldSize = 0.8f;
 
     public string PokemonName { get; private set; }
 
-    void Start()
+    int _request;
+
+    void OnEnable()
     {
-        int id = pokemonId > 0 ? pokemonId : (TryGetComponent(out PaintingObject painting) ? painting.Id : 0);
+        RemoteConfigService.Instance.FetchCompleted += OnFetchCompleted;
+        Refresh();   
+    }
 
-        if (id <= 0 || target == null)
+    void OnDisable()
+    {
+        if (RemoteConfigService.Instance != null)
+            RemoteConfigService.Instance.FetchCompleted -= OnFetchCompleted;
+    }
+
+    void OnFetchCompleted(ConfigResponse _) => Refresh();
+
+    void Refresh()
+    {
+        if (target == null) return;
+
+        int id = 0;
+        var config = RemoteConfigService.Instance.appConfig;
+        if (!string.IsNullOrEmpty(remoteKey) && config.HasKey(remoteKey))
+            id = config.GetInt(remoteKey);
+        else if (TryGetComponent(out PaintingObject painting))
+            id = painting.Id;   
+
+        if (id <= 0) return;
+
+        target.enabled = false;
+        int request = ++_request;
+        PokemonService.Instance.Get(id, data =>
         {
-            Debug.LogWarning($"[PaintingSprite] '{name}' necesita un Pokemon Id (o un Id en PaintingObject) y un Target.", this);
-            return;
-        }
-
-        target.enabled = false;   // oculto hasta que llegue el sprite
-        PokemonService.Instance.Get(id, Apply);
+            if (this == null || request != _request) return;
+            Apply(data);
+        });
     }
 
     void Apply(PokemonData data)
     {
-        if (this == null || data == null) return;   // el cuadro ya no existe, o falló la descarga
+        if (data == null) return;
 
         PokemonName = data.DisplayName;
         target.sprite = data.Sprite;
 
-        // Compensamos la escala del cuadro (suele ser un cubo aplastado) para que el sprite no se deforme
         Transform t = target.transform;
         Vector3 parentScale = t.parent != null ? t.parent.lossyScale : Vector3.one;
         t.localScale = new Vector3(worldSize / parentScale.x, worldSize / parentScale.y, 1f);

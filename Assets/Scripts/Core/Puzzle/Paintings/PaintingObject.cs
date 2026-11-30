@@ -1,20 +1,18 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
-// GAME LOOP. Cuadro: un agarrable que se puede encastrar en una PaintingSlot.
-// Reemplaza al componente PickableObject en el prefab del cuadro (hereda de él).
-// El cuadro tiene que tener UN solo collider.
 public class PaintingObject : PickableObject
 {
-    [Tooltip("Identifica al cuadro. La pared que lo espera tiene el mismo número en Expected Painting Id")]
-    [SerializeField] int id;
+    [Tooltip("Clave de Remote Config con el id de este cuadro")]
+    [SerializeField] string idKey;
+    [FormerlySerializedAs("id")]
+    [SerializeField] int fallbackId;
 
-    public int Id => id;
+    public int Id => RemoteIds.Get(idKey, fallbackId);
     public PaintingSlot CurrentSlot { get; private set; }
     public bool IsPlaced => CurrentSlot != null;
 
-    // Solo se disparan en el cliente del jugador que lo agarra / lo suelta.
-    // Por eso la pared sabe quién tiene que proponer el encastre sin ningún chequeo extra.
     public event Action<PaintingObject> Grabbed;
     public event Action<PaintingObject> Released;
 
@@ -30,8 +28,6 @@ public class PaintingObject : PickableObject
 
     public override void OnPickedUp(HandsHolder holder)
     {
-        // Si estaba en la pared lo descongelamos ya, para que la mano lo pueda mover.
-        // (El estado lógico de la pared se actualiza después, por la red.)
         if (IsPlaced) Unfreeze();
 
         base.OnPickedUp(holder);
@@ -44,18 +40,15 @@ public class PaintingObject : PickableObject
         Released?.Invoke(this);
     }
 
-    // La llama la pared, en todos los clientes
     public void PlaceAt(PaintingSlot slot, Transform point)
     {
         CurrentSlot = slot;
 
         Body.linearVelocity = Vector3.zero;
         Body.angularVelocity = Vector3.zero;
-        Body.interpolation = RigidbodyInterpolation.None;   // para que el salto a la pared sea instantáneo
+        Body.interpolation = RigidbodyInterpolation.None;   
         transform.SetPositionAndRotation(point.position, point.rotation);
 
-        // Congelado (y no kinematic) para que PhotonRigidbodyView pueda seguir
-        // sincronizándolo sin avisos de Unity.
         Body.useGravity = false;
         Body.constraints = RigidbodyConstraints.FreezeAll;
     }
