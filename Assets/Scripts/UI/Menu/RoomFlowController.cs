@@ -1,9 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Decide qué panel del menú se muestra y le pide cosas a PhotonManager.
-/// Los paneles solo avisan con eventos, la lógica vive acá.
-/// </summary>
 public class RoomFlowController : MonoBehaviour
 {
     [SerializeField] private MainMenuPanelUI mainMenuPanel;
@@ -17,6 +13,7 @@ public class RoomFlowController : MonoBehaviour
     {
         mainMenuPanel.OnCreateRoomClicked += ShowCreateRoomPanel;
         mainMenuPanel.OnJoinRoomClicked += ShowJoinRoomPanel;
+        mainMenuPanel.OnLastRoomClicked += HandleLastRoomClicked;
 
         createRoomPanel.OnCreateRequested += HandleCreateRequested;
         createRoomPanel.OnCancelRequested += ShowMainMenu;
@@ -58,7 +55,6 @@ public class RoomFlowController : MonoBehaviour
         PhotonManager.Instance.OnRoomListUpdated -= joinRoomPanel.Refresh;
     }
 
-    // ───────────── Navegación ─────────────
     private void ShowMainMenu()
     {
         mainMenuPanel.Show();
@@ -92,7 +88,6 @@ public class RoomFlowController : MonoBehaviour
         joinPopupPanel.Close();
     }
 
-    // ───────────── Crear / unir ─────────────
     private void HandleCreateRequested(string roomName, string password)
     {
         if (string.IsNullOrWhiteSpace(roomName))
@@ -119,8 +114,27 @@ public class RoomFlowController : MonoBehaviour
         PhotonManager.Instance.JoinRoom(pendingRoomName, password);
     }
 
-    // ───────────── Nickname ─────────────
-    // Se pide una sola vez, en el menú principal, antes de crear o unirse.
+    private void HandleLastRoomClicked()
+    {
+        if (!TryApplyNickname()) return;
+
+        string room = mainMenuPanel.LastRoom;
+        if (string.IsNullOrEmpty(room)) return;
+
+        bool hasPassword = PhotonManager.Instance.CachedRoomList.TryGetValue(room, out var info)
+                           && PhotonManager.Instance.RoomHasPassword(info);
+
+        if (hasPassword)
+        {
+            ShowJoinRoomPanel();
+            HandleRoomSelected(room, true);
+            return;
+        }
+
+        mainMenuPanel.SetStatus("Volviendo a la sala...");
+        PhotonManager.Instance.JoinRoom(room, "");
+    }
+
     private bool TryApplyNickname()
     {
         string nick = mainMenuPanel.Nickname;
@@ -136,7 +150,6 @@ public class RoomFlowController : MonoBehaviour
         return true;
     }
 
-    // ───────────── Errores ─────────────
     private void HandleFailure(string message)
     {
         if (joinPopupPanel.gameObject.activeSelf) joinPopupPanel.SetStatus(message);
