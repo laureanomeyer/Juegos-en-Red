@@ -11,7 +11,7 @@ public class CreateRoomPanelUI : MonoBehaviour
     [SerializeField] private Button cancelButton;
     [SerializeField] private TMP_Text statusText;
 
-    public event Action<string, string> OnCreateRequested; // roomName, password
+    public event Action<string, string> OnCreateRequested;
     public event Action OnCancelRequested;
 
     private void Awake()

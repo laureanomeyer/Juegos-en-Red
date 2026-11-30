@@ -27,7 +27,6 @@ public class PauseMenuUI : MonoBehaviour
         }
         else if (!UIState.IsAnyOpen && UIState.LastCloseFrame != Time.frameCount)
         {
-            // Si hay otra interfaz abierta (o se cerró recién con este mismo Esc), no abrimos la pausa.
             Open();
         }
     }
@@ -61,14 +60,11 @@ public class PauseMenuUI : MonoBehaviour
             PhotonManager.Instance.LeaveRoom();
     }
 
-    // Funciona tanto con el Input System nuevo como con el viejo.
     private static bool EscapePressed()
     {
 #if ENABLE_INPUT_SYSTEM
         var keyboard = UnityEngine.InputSystem.Keyboard.current;
         return keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
-#else
-        return Input.GetKeyDown(KeyCode.Escape);
 #endif
     }
 }

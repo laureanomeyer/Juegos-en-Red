@@ -11,7 +11,6 @@ public class SaveData
     public string userId = "";
 }
 
-// Guardado local: JSON cifrado con XOR, en Application.persistentDataPath.
 public static class SaveService
 {
     private const string FileName = "save.dat";
@@ -74,7 +73,6 @@ public static class SaveService
         return data.userId;
     }
 
-    // XOR simétrico
     private static byte[] Xor(byte[] input)
     {
         byte[] key = Encoding.UTF8.GetBytes(XorKey);

@@ -12,7 +12,7 @@ public class JoinPopupPanelUI : MonoBehaviour
     [SerializeField] private Button cancelButton;
     [SerializeField] private TMP_Text statusText;
 
-    public event Action<string> OnJoinConfirmed; // password
+    public event Action<string> OnJoinConfirmed; 
     public event Action OnCancelRequested;
 
     private bool currentHasPassword;

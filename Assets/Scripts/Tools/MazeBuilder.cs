@@ -7,23 +7,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine.Rendering;
 #endif
 
-// TOOLS (solo editor). Construye un laberinto en la escena a partir de un dibujo de texto:
-// paredes, piso, trampas, respawn, meta, puerta, y el mapa (cámara + RenderTexture + quad).
-//
-// Uso: poné este componente en un empty, cargá un preset y hacé
-// click derecho en el título del componente → "Generar laberinto". Se puede regenerar cuantas veces quieras:
-// borra lo generado antes (el hijo "_Generado") y lo vuelve a crear.
-//
-// Leyenda (cada carácter = una casilla):
-//   #  pared        .  piso libre (un "." en el borde es una abertura)
-//   S  inicio: ahí vuelve el jugador al pisar una trampa
-//   G  meta (MazeGoal)
-//   T  trampa invisible
-//   D  puerta (SlidingDoor), ej: la entrada del segundo laberinto
-// La primera fila del texto queda del lado +Z del objeto.
 public class MazeBuilder : MonoBehaviour
 {
-    // Lo recorre B primero. Entrada abajo a la izquierda, salida arriba a la derecha.
     public const string PresetB =
         "###########.#\n" +
         "#T#T.......G#\n" +
@@ -39,7 +24,6 @@ public class MazeBuilder : MonoBehaviour
         "#S...T......#\n" +
         "#.###########";
 
-    // Lo recorre A después. Entrada con puerta abajo a la derecha, salida arriba a la izquierda.
     public const string PresetA =
         "#.###########\n" +
         "#G#.........#\n" +
@@ -55,7 +39,6 @@ public class MazeBuilder : MonoBehaviour
         "#.....T....S#\n" +
         "###########D#";
 
-    // Versiones chicas (9x9). Mismo recorrido general: B entra abajo-izq y sale arriba-der; A al revés.
     public const string PresetBChico =
         "#######.#\n" +
         "#T#....G#\n" +
@@ -196,7 +179,6 @@ public class MazeBuilder : MonoBehaviour
         Vector3 Cell(Vector2Int p) =>
             new Vector3((p.y - (w - 1) * 0.5f) * cellSize, 0f, ((h - 1) * 0.5f - p.x) * cellSize);
 
-        // ── Piso (el cubo siempre hace la colisión; si hay modelo, queda invisible) ──
         GameObject floorGo = NewPrimitive(PrimitiveType.Cube, "Piso", root, new Vector3(0f, -0.1f, 0f),
                                           new Vector3(w * cellSize, 0.2f, h * cellSize), floorMaterial, true);
         if (floorPrefab != null)
@@ -208,7 +190,6 @@ public class MazeBuilder : MonoBehaviour
         Transform mapRoot = NewEmpty("Mapa (layer MazeMap)", root, Vector3.zero);
         MapQuad("Piso", mapRoot, Vector3.zero, w * cellSize, h * cellSize, 0.01f, mMapFloor, mapLayer);
 
-        // ── Paredes: se juntan las casillas seguidas de cada fila en un solo cubo ──
         Transform walls = NewEmpty("Paredes", root, Vector3.zero);
         for (int r = 0; r < h; r++)
         {
@@ -230,7 +211,6 @@ public class MazeBuilder : MonoBehaviour
 
         if (wallPrefab != null) BuildWallModels(rows, root, Cell);
 
-        // ── Camino a la salida (solo en el mapa) ──
         float line = cellSize * 0.22f;
         for (int i = 0; i < path.Count - 1; i++)
         {
@@ -242,11 +222,9 @@ public class MazeBuilder : MonoBehaviour
         MapQuad("Inicio", mapRoot, Cell(start), cellSize * 0.6f, cellSize * 0.6f, 0.04f, mMapStart, mapLayer);
         MapQuad("Meta", mapRoot, Cell(goal), cellSize * 0.6f, cellSize * 0.6f, 0.04f, mMapGoal, mapLayer);
 
-        // ── Respawn, mirando hacia el primer paso del camino ──
         Transform respawn = NewEmpty("Respawn" + suffix, root, Cell(start) + Vector3.up * respawnHeight);
         if (path.Count > 1) respawn.localRotation = Quaternion.LookRotation(Cell(path[1]) - Cell(start));
 
-        // ── Trampas ──
         GameObject groupGo = NewEmpty("Trampas" + suffix, root, Vector3.zero).gameObject;
         var group = Undo.AddComponent<MazeTrapGroup>(groupGo);
         var view = Undo.AddComponent<PhotonView>(groupGo);
@@ -271,7 +249,6 @@ public class MazeBuilder : MonoBehaviour
                 MapQuad("Visual", t, Vector3.zero, cellSize * 0.7f, cellSize * 0.7f, 0.05f, mMapTrap, mapLayer);
             }
 
-        // ── Meta ──
         Transform goalT = NewEmpty("Meta" + suffix, root, Cell(goal));
         var goalBox = Undo.AddComponent<BoxCollider>(goalT.gameObject);
         goalBox.isTrigger = true;
@@ -281,14 +258,12 @@ public class MazeBuilder : MonoBehaviour
         SetProperty(mazeGoal, "puzzle", p => p.objectReferenceValue = puzzle);
         SetProperty(mazeGoal, "goalIndex", p => p.intValue = goalIndex);
 
-        // ── Puertas ──
         var doors = new List<GameObject>();
         for (int r = 0; r < h; r++)
             for (int c = 0; c < w; c++)
             {
                 if (rows[r][c] != 'D') continue;
 
-                // Si tiene pared a los costados se extiende en X, si no en Z
                 bool spansX = (c > 0 && rows[r][c - 1] == '#') || (c < w - 1 && rows[r][c + 1] == '#');
                 Vector3 size = spansX ? new Vector3(cellSize, wallHeight, cellSize * 0.3f)
                                       : new Vector3(cellSize * 0.3f, wallHeight, cellSize);
@@ -304,7 +279,7 @@ public class MazeBuilder : MonoBehaviour
         {
             SetProperty(puzzle, "firstStageDoors", arr =>
             {
-                for (int i = arr.arraySize - 1; i >= 0; i--)   // limpia las de una generación anterior
+                for (int i = arr.arraySize - 1; i >= 0; i--)   
                     if (arr.GetArrayElementAtIndex(i).objectReferenceValue == null) arr.DeleteArrayElementAtIndex(i);
 
                 foreach (var door in doors)
@@ -316,7 +291,6 @@ public class MazeBuilder : MonoBehaviour
             });
         }
 
-        // ── Cámara del mapa + RenderTexture ──
         RenderTexture rt = GetRenderTexture("RT_Mapa" + suffix);
 
         Transform camT = NewEmpty("MapCam" + suffix, root, Vector3.up * mapCameraHeight);
@@ -333,7 +307,6 @@ public class MazeBuilder : MonoBehaviour
         cam.targetTexture = rt;
         Undo.AddComponent<MazeMapSnapshot>(camT.gameObject);
 
-        // ── Cartel del mapa ──
         Material mMap = GetMaterial("M_Mapa" + suffix, Color.white, true);
         mMap.mainTexture = rt;
         EditorUtility.SetDirty(mMap);
@@ -358,15 +331,12 @@ public class MazeBuilder : MonoBehaviour
         Debug.Log($"[MazeBuilder] Laberinto {suffix}: {w}x{h} casillas, {traps} trampas, camino de {path.Count} casillas.", this);
     }
 
-    // ───────────── Modelos del pack ─────────────
-    // Un panel en cada cara de pared que da a un lugar caminable (o al exterior del laberinto)
     void BuildWallModels(string[] rows, Transform root, System.Func<Vector2Int, Vector3> cell)
     {
         int h = rows.Length, w = rows[0].Length;
         Transform parent = NewEmpty("Paredes (modelo)", root, Vector3.zero);
         Bounds b = MeasureBounds(wallPrefab);
 
-        // El ancho del panel puede venir en X o en Z: se detecta solo
         bool widthAlongZ = b.size.z > b.size.x;
         float width = Mathf.Max(0.001f, widthAlongZ ? b.size.z : b.size.x);
         float thick = widthAlongZ ? b.size.x : b.size.z;
@@ -386,20 +356,18 @@ public class MazeBuilder : MonoBehaviour
                 {
                     var n = cur + d;
                     bool inside = n.x >= 0 && n.x < h && n.y >= 0 && n.y < w;
-                    if (inside && rows[n.x][n.y] == '#') continue;   // pared con pared: no se ve
+                    if (inside && rows[n.x][n.y] == '#') continue;   
 
-                    Vector3 dir = (new Vector3(d.y, 0f, -d.x)).normalized;   // fila-1 = +Z, columna+1 = +X
+                    Vector3 dir = (new Vector3(d.y, 0f, -d.x)).normalized;  
                     Vector3 face = cell(cur) + dir * (cellSize * 0.5f);
                     Quaternion rot = Quaternion.LookRotation(flipWallFacing ? -dir : dir) * extra;
 
-                    // El panel queda apoyado en la cara, con su grosor hacia adentro de la pared
                     Vector3 center = face - dir * (thick * 0.5f) + Vector3.up * (wallHeight * 0.5f);
                     PlaceModel(wallPrefab, parent, $"Pared_{r}_{c}", center, rot, scale, b);
                 }
             }
     }
 
-    // Una baldosa por casilla caminable, con la cara de arriba en Y = 0
     void BuildFloorModels(string[] rows, Transform root, System.Func<Vector2Int, Vector3> cell)
     {
         Transform parent = NewEmpty("Piso (modelo)", root, Vector3.zero);
@@ -415,7 +383,6 @@ public class MazeBuilder : MonoBehaviour
             }
     }
 
-    // Instancia el modelo para que el CENTRO de sus bounds quede en "center", sin importar dónde tenga el pivote
     static void PlaceModel(GameObject prefab, Transform parent, string name, Vector3 center,
                            Quaternion rot, Vector3 scale, Bounds b)
     {
@@ -426,12 +393,10 @@ public class MazeBuilder : MonoBehaviour
         go.transform.localScale = scale;
         go.transform.localPosition = center - rot * Vector3.Scale(b.center, scale);
 
-        // Las colisiones las hacen los cubos invisibles: sacamos las del modelo para no duplicar
         foreach (var col in go.GetComponentsInChildren<Collider>(true)) DestroyImmediate(col);
         foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = true;
     }
 
-    // Tamaño y centro del modelo en su espacio local (sin rotar ni escalar)
     static Bounds MeasureBounds(GameObject prefab)
     {
         var temp = Instantiate(prefab);
@@ -446,7 +411,6 @@ public class MazeBuilder : MonoBehaviour
         return b;
     }
 
-    // ───────────── Lectura del dibujo ─────────────
     string[] Parse(out string error)
     {
         error = null;
@@ -490,7 +454,6 @@ public class MazeBuilder : MonoBehaviour
         return new Vector2Int(-1, -1);
     }
 
-    // BFS en la grilla. x = fila, y = columna. "blocked" = caracteres que no se pueden pisar.
     static List<Vector2Int> FindPath(string[] rows, Vector2Int from, Vector2Int to, string blocked)
     {
         int h = rows.Length, w = rows[0].Length;
@@ -523,7 +486,6 @@ public class MazeBuilder : MonoBehaviour
         return path;
     }
 
-    // ───────────── Creación de objetos ─────────────
     static Transform NewEmpty(string name, Transform parent, Vector3 localPos)
     {
         var go = new GameObject(name);
@@ -547,7 +509,6 @@ public class MazeBuilder : MonoBehaviour
         return go;
     }
 
-    // Quad acostado, mirando hacia arriba, sin collider y sin sombras: solo lo ve la cámara del mapa
     static void MapQuad(string name, Transform parent, Vector3 localPos, float sizeX, float sizeZ,
                         float height, Material material, int layer)
     {
@@ -577,7 +538,6 @@ public class MazeBuilder : MonoBehaviour
         so.ApplyModifiedProperties();
     }
 
-    // ───────────── Assets (materiales y RenderTexture) ─────────────
     static void EnsureFolder()
     {
         if (!AssetDatabase.IsValidFolder(AssetFolder))
@@ -591,7 +551,6 @@ public class MazeBuilder : MonoBehaviour
         var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (mat != null) return mat;
 
-        // URP si el proyecto lo usa; si no, los Unlit del pipeline Built-in
         Shader shader = GraphicsSettings.currentRenderPipeline != null
             ? Shader.Find("Universal Render Pipeline/Unlit")
             : null;

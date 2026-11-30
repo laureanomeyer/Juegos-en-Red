@@ -7,17 +7,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine.Rendering;
 #endif
 
-// TOOLS (solo editor). Arma TODO el puzzle 3: ubica y regenera LaberintoA/B, y crea o reubica
-// piso, pared divisoria, cabina de B, pasillo de salida de A, mapas, botones y salidas.
-// También conecta las referencias (Traps de los botones, Doors del puzzle).
-//
-// Va en el empty padre "Puzzle3". Todo queda en coordenadas LOCALES de este objeto:
-// el origen es el punto medio del frente (por donde llegan los jugadores) y los laberintos van hacia +Z.
-// Si los objetos ya existen sueltos en la escena (por nombre), los trae adentro y los reubica.
-//
-// El tamaño de cada laberinto y dónde están sus aberturas se leen del dibujo (Layout) de su MazeBuilder:
-// la abertura de la fila de ABAJO es la entrada (en A, la puerta D) y la de la fila de ARRIBA es la salida.
-// B tiene que quedar a la izquierda y A a la derecha (mirando hacia +Z).
 public class Puzzle3Builder : MonoBehaviour
 {
     [Header("Tamaño de los laberintos")]
@@ -49,12 +38,11 @@ public class Puzzle3Builder : MonoBehaviour
 #if UNITY_EDITOR
     const string UndoName = "Armar puzzle 3";
 
-    // Lo que se necesita saber del dibujo de un laberinto
     struct MazeInfo
     {
-        public int w, h;          // casillas
-        public int entranceCol;   // abertura de la fila de abajo
-        public int exitCol;       // abertura de la fila de arriba
+        public int w, h;          
+        public int entranceCol;   
+        public int exitCol;       
     }
 
     [ContextMenu("Armar puzzle 3")]
@@ -89,14 +77,13 @@ public class Puzzle3Builder : MonoBehaviour
         Undo.SetCurrentGroupName(UndoName);
         int undoGroup = Undo.GetCurrentGroup();
 
-        // ── Medidas (todo sale del dibujo y del tamaño de casilla) ──
         float c = cellSize, h = wallHeight, t = wallThickness;
         float bHalfX = b.w * c * 0.5f, bHalfZ = b.h * c * 0.5f;
         float aHalfX = a.w * c * 0.5f, aHalfZ = a.h * c * 0.5f;
 
-        float bCx = -(bHalfX + gap * 0.5f), aCx = aHalfX + gap * 0.5f;   // centros en X
-        float bCz = front + bHalfZ, aCz = front + aHalfZ;               // centros en Z
-        float bBack = front + 2f * bHalfZ, aBack = front + 2f * aHalfZ; // caras de atrás
+        float bCx = -(bHalfX + gap * 0.5f), aCx = aHalfX + gap * 0.5f;  
+        float bCz = front + bHalfZ, aCz = front + aHalfZ;               
+        float bBack = front + 2f * bHalfZ, aBack = front + 2f * aHalfZ; 
 
         float bEntranceX = bCx + ColX(b.entranceCol, b.w), bExitX = bCx + ColX(b.exitCol, b.w);
         float aDoorX = aCx + ColX(a.entranceCol, a.w), aExitX = aCx + ColX(a.exitCol, a.w);
@@ -105,7 +92,6 @@ public class Puzzle3Builder : MonoBehaviour
         float depth = Mathf.Max(bBack + boothDepth, aBack + L);
         float mapSize = Mathf.Clamp(h - 0.5f, 1f, 2f * c);
 
-        // ── Laberintos ──
         Place(puzzleGo.transform, Vector3.zero, Vector3.one);
         Place(mazeBGo.transform, new Vector3(bCx, 0f, bCz), Vector3.one);
         Place(mazeAGo.transform, new Vector3(aCx, 0f, aCz), Vector3.one);
@@ -114,13 +100,11 @@ public class Puzzle3Builder : MonoBehaviour
         RunGenerate(builderB);
         RunGenerate(builderA);
 
-        // ── Piso y divisoria ──
         float minX = bCx - bHalfX - 2f, maxX = aCx + aHalfX + 2f;
         Box("PisoPuzzle3", new Vector3((minX + maxX) * 0.5f, -0.07f, (depth - 2f) * 0.5f),
             new Vector3(maxX - minX, 0.1f, depth + 2f), floorMaterial);
         Box("ParedDivisoria", new Vector3(0f, h * 0.5f, depth * 0.5f), new Vector3(t, h, depth), wallMaterial);
 
-        // ── Cabina de B (detrás de la salida del laberinto B) ──
         float boothWidth = 3f * c;
         float bz0 = bBack, bz1 = bBack + boothDepth, bMid = (bz0 + bz1) * 0.5f;
         float piece = Mathf.Max(0.1f, (boothDepth - c) * 0.5f);
@@ -135,16 +119,13 @@ public class Puzzle3Builder : MonoBehaviour
         PlaceMap(builderA, new Vector3(bExitX, 0.2f + mapSize * 0.5f, bz1 - 0.05f), mapSize);
         Button("BotonTrampasA", new Vector3(bExitX + c, 0.55f, bz1 - Mathf.Min(2f, boothDepth * 0.4f)), builderA);
 
-        // ── Antesala de A (frente a PuertaA) ──
         PlaceMap(builderB, new Vector3(aDoorX - c * 0.5f - mapSize * 0.5f - 0.3f, 0.2f + mapSize * 0.5f, front - 0.05f), mapSize);
         Button("BotonTrampasB", new Vector3(aDoorX - c, 0.55f, front - Mathf.Min(1.5f, front * 0.5f)), builderB);
 
-        // ── Pasillo de salida de A ──
         Box("PasilloA_Izq", new Vector3(aExitX - c * 0.5f - t * 0.5f, h * 0.5f, aBack + L * 0.5f), new Vector3(t, h, L), wallMaterial);
         Box("PasilloA_Der", new Vector3(aExitX + c * 0.5f + t * 0.5f, h * 0.5f, aBack + L * 0.5f), new Vector3(t, h, L), wallMaterial);
         GameObject salidaA = Door("SalidaA", new Vector3(aExitX, h * 0.5f, aBack + L - t * 0.5f), new Vector3(c, h, t));
 
-        // ── Salidas finales del puzzle ──
         SetProperty(puzzle, "doors", arr =>
         {
             arr.arraySize = 2;
@@ -165,7 +146,6 @@ public class Puzzle3Builder : MonoBehaviour
 
     float ColX(int col, int w) => (col - (w - 1) * 0.5f) * cellSize;
 
-    // ───────────── Lectura del dibujo ─────────────
     bool ReadLayout(MazeBuilder builder, out MazeInfo info)
     {
         info = default;
@@ -197,7 +177,6 @@ public class Puzzle3Builder : MonoBehaviour
         return true;
     }
 
-    // ───────────── Laberintos ─────────────
     void Configure(MazeBuilder builder, MazePuzzle puzzle)
     {
         var so = new SerializedObject(builder);
@@ -222,7 +201,6 @@ public class Puzzle3Builder : MonoBehaviour
 
     static string SuffixOf(MazeBuilder builder) => new SerializedObject(builder).FindProperty("suffix").stringValue;
 
-    // ───────────── Mapas y botones ─────────────
     void PlaceMap(MazeBuilder builder, Vector3 localPos, float mapSize)
     {
         var display = new SerializedObject(builder).FindProperty("mapDisplay").objectReferenceValue as Renderer;
@@ -257,7 +235,6 @@ public class Puzzle3Builder : MonoBehaviour
         SetProperty(button, "traps", p => p.objectReferenceValue = group);
     }
 
-    // ───────────── Paredes y puertas ─────────────
     void Box(string name, Vector3 localPos, Vector3 scale, Material material)
     {
         GameObject go = FindOrCreate(name);
@@ -270,7 +247,7 @@ public class Puzzle3Builder : MonoBehaviour
     {
         GameObject go = FindOrCreate(name);
         Place(go.transform, localPos, scale);
-        go.isStatic = false;   // se mueve
+        go.isStatic = false;   
         SetMaterial(go, wallMaterial);
 
         var door = go.GetComponent<SlidingDoor>();
@@ -279,8 +256,6 @@ public class Puzzle3Builder : MonoBehaviour
         return go;
     }
 
-    // ───────────── Util ─────────────
-    // Busca un hijo con ese nombre; si no, lo busca suelto en la escena y lo trae adentro; si no, crea un cubo.
     GameObject FindOrCreate(string name)
     {
         GameObject go = Adopt(name);

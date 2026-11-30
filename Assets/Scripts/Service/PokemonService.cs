@@ -83,7 +83,6 @@ public class PokemonService : MonoBehaviour
         string pokemonName = null;
         byte[] pngBytes = null;
 
-        // 1) Disco
         if (File.Exists(infoPath) && File.Exists(pngPath))
         {
             try
@@ -99,7 +98,6 @@ public class PokemonService : MonoBehaviour
             }
         }
 
-        // 2) Red, solo si no estaba en disco
         if (pngBytes == null)
         {
             string spriteUrl;
@@ -143,7 +141,6 @@ public class PokemonService : MonoBehaviour
                 pngBytes = request.downloadHandler.data;
             }
 
-            // Guardamos para no volver a pedirlo (política de uso de PokeAPI)
             try
             {
                 Directory.CreateDirectory(CacheFolder);
@@ -156,7 +153,6 @@ public class PokemonService : MonoBehaviour
             }
         }
 
-        // 3) Imagen -> Sprite
         var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
         if (!texture.LoadImage(pngBytes))
         {
@@ -167,14 +163,14 @@ public class PokemonService : MonoBehaviour
             yield break;
         }
 
-        texture.filterMode = FilterMode.Point;   // pixel art nítido
+        texture.filterMode = FilterMode.Point;   
         texture.wrapMode = TextureWrapMode.Clamp;
 
         var sprite = Sprite.Create(
             texture,
             new Rect(0, 0, texture.width, texture.height),
             new Vector2(0.5f, 0.5f),
-            texture.width);   // Pixels Per Unit = ancho: el sprite mide 1 unidad de ancho
+            texture.width);   
 
         Finish(id, new PokemonData { Id = id, Name = pokemonName, Sprite = sprite });
     }
@@ -197,6 +193,6 @@ public class PokemonService : MonoBehaviour
             if (File.Exists(infoPath)) File.Delete(infoPath);
             if (File.Exists(pngPath)) File.Delete(pngPath);
         }
-        catch (Exception) { /* si no se puede borrar, no pasa nada */ }
+        catch (Exception) { }
     }
 }

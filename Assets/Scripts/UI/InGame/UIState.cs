@@ -23,7 +23,6 @@ public static class UIState
         if (openCount == 0) OnChanged?.Invoke(false);
     }
 
-    // Por si el editor tiene desactivado el reinicio de dominio.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
