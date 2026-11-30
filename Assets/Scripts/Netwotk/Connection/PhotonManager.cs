@@ -10,21 +10,19 @@ using Hashtable = ExitGames.Client.Photon.Hashtable;
 public class PhotonManager : MonoBehaviourPunCallbacks
 {
     public static PhotonManager Instance { get; private set; }
-
-    // ───────────── Eventos ─────────────
     public event Action OnRoomJoined;
     public event Action<IReadOnlyDictionary<string, RoomInfo>> OnRoomListUpdated;
     public event Action<string> OnCreateFailed;
     public event Action<string> OnJoinFailed;
-    public event Action<Player> OnPlayerEntered;      // entra alguien nuevo
-    public event Action<Player> OnPartnerDisconnected; // se cayó (lugar reservado por el TTL)
-    public event Action<Player> OnPartnerRejoined;     // volvió dentro del TTL
-    public event Action<Player> OnPartnerLeft;         // se fue de verdad (salió o venció el TTL)
-    public event Action OnReconnecting;    // yo me caí, intentando volver
-    public event Action OnReconnected;     // volví a la sala
-    public event Action OnConnectionLost;  // no se pudo volver, te mandó al menú
+    public event Action<Player> OnPlayerEntered;
+    public event Action<Player> OnPartnerDisconnected;
+    public event Action<Player> OnPartnerRejoined;
+    public event Action<Player> OnPartnerLeft;
+    public event Action OnReconnecting;
+    public event Action OnReconnected;
+    public event Action OnConnectionLost;
+    public event Action<string> OnRejoinFailed;
 
-    // ───────────── Config ─────────────
     [Header("Escenas")]
     [SerializeField] private string menuSceneName = "Menu";
     [SerializeField] private string gameSceneName = "Game";
@@ -38,13 +36,12 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     private const string HAS_PASSWORD_KEY = "hasPwd";
     private const string NOT_READY_MSG = "Todavía conectando al servidor, esperá un segundo e intentá de nuevo";
 
-    // ───────────── Estado interno ─────────────
     private readonly Dictionary<string, RoomInfo> cachedRoomList = new Dictionary<string, RoomInfo>();
     private readonly HashSet<int> inactiveActors = new HashSet<int>();
     private bool wasInRoom;
     private bool isRejoining;
+    private string menuRejoinRoom; // sala que se intenta recuperar desde el menú
 
-    // ───────────── Consultas públicas ─────────────
     public IReadOnlyDictionary<string, RoomInfo> CachedRoomList => cachedRoomList;
     public bool IsReady => PhotonNetwork.IsConnectedAndReady;
     public bool IsInRoom => PhotonNetwork.InRoom;
@@ -77,6 +74,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         DontDestroyOnLoad(gameObject);
 
         PhotonNetwork.AutomaticallySyncScene = true;
+        PhotonNetwork.AuthValues = new AuthenticationValues(SaveService.GetOrCreateUserId());
         PhotonNetwork.ConnectUsingSettings();
     }
 
@@ -102,7 +100,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             IsVisible = true,
             IsOpen = true,
             PlayerTtl = playerTtlMs,
-            EmptyRoomTtl = playerTtlMs, // si se caen los dos, la sala sobrevive el mismo tiempo
+            EmptyRoomTtl = 0, // si se caen los dos, la sala muere
             CustomRoomProperties = new Hashtable
             {
                 { PASSWORD_KEY, password ?? "" },
@@ -133,6 +131,19 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         }
 
         PhotonNetwork.JoinRoom(roomName);
+    }
+
+    // Botón "Volver a <sala>": primero intenta recuperar el lugar reservado (mismo UserId).
+    public void RejoinOrJoin(string roomName)
+    {
+        if (!PhotonNetwork.IsConnectedAndReady)
+        {
+            OnJoinFailed?.Invoke(NOT_READY_MSG);
+            return;
+        }
+
+        menuRejoinRoom = roomName;
+        PhotonNetwork.RejoinRoom(roomName);
     }
 
     public bool RoomHasPassword(RoomInfo info)
@@ -241,6 +252,15 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             return;
         }
 
+        // Falló el rejoin desde el menú: el menú prueba entrar como jugador nuevo.
+        if (!string.IsNullOrEmpty(menuRejoinRoom))
+        {
+            string room = menuRejoinRoom;
+            menuRejoinRoom = null;
+            OnRejoinFailed?.Invoke(room);
+            return;
+        }
+
         string friendly = returnCode == ErrorCode.GameDoesNotExist
             ? "No existe una sala con ese nombre"
             : message;
@@ -251,13 +271,12 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public override void OnJoinedRoom()
     {
         wasInRoom = true;
+        menuRejoinRoom = null;
 
         // Guardado local: nickname + última sala (JSON cifrado con XOR).
-        SaveService.Save(new SaveData
-        {
-            nickname = PhotonNetwork.NickName,
-            lastRoom = PhotonNetwork.CurrentRoom.Name
-        });
+        // Se actualizan solo esos dos campos para no borrar el userId guardado.
+        SaveService.SaveNickname(PhotonNetwork.NickName);
+        SaveService.SaveLastRoom(PhotonNetwork.CurrentRoom.Name);
 
         // Volví después de una caída: no recargo escena ni reinicio nada.
         if (isRejoining)
