@@ -19651,6 +19651,7 @@ GameObject:
   - component: {fileID: 5040583635931396489}
   - component: {fileID: 7045579304201603244}
   - component: {fileID: 2014675385545999701}
+  - component: {fileID: 7045579304201603245}
   m_Layer: 0
   m_Name: mesh_door.012
   m_TagString: Untagged
@@ -20368,6 +20369,7 @@ GameObject:
   - component: {fileID: 7041889095694811169}
   - component: {fileID: 6211607031909724500}
   - component: {fileID: 7865361511674832836}
+  - component: {fileID: 7865361511674832837}
   m_Layer: 0
   m_Name: mesh_door.010
   m_TagString: Untagged
@@ -21791,6 +21793,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3343046360614202711}
   m_Mesh: {fileID: 2484943950948867348, guid: 13c088801bb98b4439f54279866e3399, type: 3}
+--- !u!65 &7045579304201603245
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3343046360614202711}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 128
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.06999968, y: 1.4, z: 1.3423705}
+  m_Center: {x: 4.0538487, y: 0.7000002, z: 3.9710274}
 --- !u!23 &7088122727943093449
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -22218,6 +22241,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &7865361511674832837
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4473362436977899826}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 256
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.06999968, y: 1.4, z: 1.4170063}
+  m_Center: {x: 4.0538497, y: 0.7000002, z: -0.41422376}
 --- !u!33 &7899129474190369287
 MeshFilter:
   m_ObjectHideFlags: 0
