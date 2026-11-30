@@ -2,15 +2,6 @@ using Photon.Pun;
 using UnityEngine;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
-// NETWORKING. Sincroniza qué cuadro hay en una PaintingSlot.
-//
-// - El estado vive en las propiedades de la sala: "slot_<ViewID>" = ViewID del cuadro (0 = vacía).
-//   Se replica solo, y quien entra tarde o se reconecta lo recibe sin hacer nada.
-// - El Master Client es el árbitro: valida el pedido y escribe el estado.
-// - Todos los clientes aplican el mismo estado, así la puerta llega a la misma conclusión en todos.
-//
-// Va en el MISMO GameObject que el PhotonView (los RPC se buscan ahí).
-// El PhotonView de la pared: Ownership Fixed, Synchronization Off.
 [RequireComponent(typeof(PhotonView), typeof(PaintingSlot))]
 public class PhotonPaintingSlotSync : MonoBehaviourPunCallbacks
 {
@@ -49,12 +40,10 @@ public class PhotonPaintingSlotSync : MonoBehaviourPunCallbacks
         ApplyState();
     }
 
-    // ───────────── Jugador local → servidor ─────────────
     void HandleInsertRequested(PaintingObject painting)
     {
         var view = painting.GetComponent<PhotonView>();
 
-        // Sin sala (o cuadro sin PhotonView) no hay con quién coordinar: se aplica directo
         if (!PhotonNetwork.InRoom || view == null)
         {
             _slot.ApplyInsert(painting);
@@ -77,7 +66,6 @@ public class PhotonPaintingSlotSync : MonoBehaviourPunCallbacks
         photonView.RPC(nameof(RPC_RequestRemove), RpcTarget.MasterClient, view.ViewID);
     }
 
-    // ───────────── Árbitro (solo actúa el Master) ─────────────
     [PunRPC]
     void RPC_RequestInsert(int paintingViewId, PhotonMessageInfo info)
     {
@@ -92,8 +80,6 @@ public class PhotonPaintingSlotSync : MonoBehaviourPunCallbacks
         if (painting == null) { Log("rechazado: ese PhotonView no tiene PaintingObject"); return; }
         if (painting.IsPlaced) { Log("rechazado: el cuadro ya está puesto en otra pared"); return; }
 
-        // Rechazamos solo si lo tiene OTRO jugador. Si lo tiene quien lo pide, es que
-        // acaba de soltarlo y su aviso de "soltado" todavía está en camino.
         var use = paintingView.GetComponent<PhotonUseLockSync>();
         if (use != null)
         {
@@ -118,13 +104,11 @@ public class PhotonPaintingSlotSync : MonoBehaviourPunCallbacks
             WritePaintingId(0);
     }
 
-    // ───────────── Estado replicado ─────────────
     public override void OnRoomPropertiesUpdate(Hashtable propertiesThatChanged)
     {
         if (propertiesThatChanged.ContainsKey(Key)) ApplyState();
     }
 
-    // Al volver de una reconexión releemos el estado real de la sala
     public override void OnJoinedRoom() => ApplyState();
 
     void ApplyState()
@@ -139,7 +123,6 @@ public class PhotonPaintingSlotSync : MonoBehaviourPunCallbacks
             return;
         }
 
-        // Ya está puesto ese mismo cuadro
         if (_slot.Current != null && _slot.Current.GetComponent<PhotonView>().ViewID == id) return;
 
         PhotonView view = PhotonView.Find(id);

@@ -1,14 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// GAME LOOP. Puzzle de los cuadros. Va en un objeto PADRE de las paredes: toma solos
-// todos los PaintingSlot que tenga debajo en la jerarquía.
-//
-// Está resuelto cuando TODAS sus paredes tienen el cuadro correcto. Si un cuadro correcto
-// se saca de su pared, vuelve a "no resuelto" y la puerta se cierra.
-//
-// Sin Updates: solo reacciona al evento CorrectChanged de cada pared, que se dispara
-// únicamente cuando una pared cambia de correcta a incorrecta o al revés.
 public class PaintingPuzzle : PuzzleBase
 {
     PaintingSlot[] _slots;

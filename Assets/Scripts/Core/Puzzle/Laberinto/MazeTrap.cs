@@ -1,16 +1,10 @@
 using UnityEngine;
 
-// GAME LOOP. Trampa invisible del laberinto: un collider Is Trigger, sin malla visible para los jugadores.
-// Va como hija (directa o no) de un MazeTrapGroup.
-//
-// Solo reacciona al jugador LOCAL: en los jugadores remotos el CharacterController y el
-// NewPlayerMovement están apagados (PlayerOnlineBootstraper), así que nunca pasan este filtro.
-// Cada cliente decide sobre su propio jugador; la red solo sincroniza CUÁNDO están apagadas.
 [RequireComponent(typeof(Collider))]
 public class MazeTrap : MonoBehaviour
 {
     MazeTrapGroup _group;
-    NewPlayerMovement _localInside;   // el jugador local está parado sobre esta trampa
+    NewPlayerMovement _localInside;
 
     void Reset() => GetComponent<Collider>().isTrigger = true;
 
@@ -48,7 +42,6 @@ public class MazeTrap : MonoBehaviour
         if (_localInside != null && GetLocalPlayer(other) == _localInside) _localInside = null;
     }
 
-    // Se volvieron a prender con el jugador todavía encima: lo agarra igual
     void HandleDisabledChanged(bool disabled)
     {
         if (!disabled && _localInside != null) Catch();
@@ -57,11 +50,10 @@ public class MazeTrap : MonoBehaviour
     void Catch()
     {
         var player = _localInside;
-        _localInside = null;   // al teletransportarlo no siempre llega OnTriggerExit
+        _localInside = null;
         _group.Catch(player);
     }
 
-    // Solo el CharacterController (no los colliders del cuerpo) y solo si es el jugador que controlo yo
     public static NewPlayerMovement GetLocalPlayer(Collider other)
     {
         if (other is not CharacterController) return null;

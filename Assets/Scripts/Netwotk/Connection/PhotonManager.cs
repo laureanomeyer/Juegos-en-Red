@@ -23,14 +23,14 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public event Action OnReconnecting;
     public event Action OnReconnected;
     public event Action OnConnectionLost;
-    public event Action<string> OnRejoinFailed;    // no había lugar reservado en esa sala
+    public event Action<string> OnRejoinFailed;
 
     [Header("Escenas")]
     [SerializeField] private string menuSceneName = "Menu";
     [SerializeField] private string gameSceneName = "Game";
 
     [Header("Sala")]
-    [SerializeField] private int playerTtlMs = 15000; // tiempo que se reserva el lugar de un jugador caído
+    [SerializeField] private int playerTtlMs = 15000;
     [SerializeField] private float recoverDelay = 2f;
 
     [Header("Voz")]
@@ -46,7 +46,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     private readonly HashSet<int> inactiveActors = new HashSet<int>();
     private bool wasInRoom;
     private bool isRejoining;
-    private string menuRejoinRoom; // sala que se intenta recuperar desde el menú
+    private string menuRejoinRoom;
     private Coroutine voiceWait;
     private Coroutine leaveRoutine;
 
@@ -69,7 +69,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public bool HasPartner => ActivePlayerCount >= MAX_PLAYERS;
 
-    // ───────────── Ciclo de vida ─────────────
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -86,7 +85,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         PhotonNetwork.ConnectUsingSettings();
     }
 
-    // ───────────── Acciones públicas ─────────────
     public void SetNickname(string typed)
     {
         PhotonNetwork.NickName = string.IsNullOrWhiteSpace(typed)
@@ -108,8 +106,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             IsVisible = true,
             IsOpen = true,
             PlayerTtl = playerTtlMs,
-            EmptyRoomTtl = 0, // si se caen los dos, la sala muere
-            DeleteNullProperties = true, // poner una propiedad en null la borra (lo usa el reinicio)
+            EmptyRoomTtl = 0,
+            DeleteNullProperties = true,
             CustomRoomProperties = new Hashtable
             {
                 { PASSWORD_KEY, password ?? "" },
@@ -118,7 +116,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             CustomRoomPropertiesForLobby = new[] { PASSWORD_KEY, HAS_PASSWORD_KEY }
         };
 
-        PlayerPositionSync.ClearLocalPose(); // sala nueva: no arrastrar la posición de la anterior
+        PlayerPositionSync.ClearLocalPose();
         RunWhenVoiceIdle(() => PhotonNetwork.CreateRoom(roomName, options));
     }
 
@@ -140,7 +138,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             }
         }
 
-        PlayerPositionSync.ClearLocalPose(); // sala nueva: no arrastrar la posición de la anterior
+        PlayerPositionSync.ClearLocalPose();
         RunWhenVoiceIdle(() => PhotonNetwork.JoinRoom(roomName));
     }
 
@@ -192,11 +190,10 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
         leaveRoutine = null;
 
-        // Salir con ESC deja el lugar reservado (PlayerTtl): se puede volver con "Volver a <sala>" y recuperar el mismo jugador
         if (PhotonNetwork.InRoom) PhotonNetwork.LeaveRoom(becomeInactive: true);
         else GoToMenu();
     }
-    // La voz todavía está yendo a la sala (cualquier estado intermedio): no hay que salir en este momento
+
     private static bool VoiceEnteringRoom(LoadBalancingClient c) =>
         !c.InRoom
         && c.State != ClientState.Disconnected
@@ -383,27 +380,23 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             inactiveActors.Remove(otherPlayer.ActorNumber);
             OnPartnerLeft?.Invoke(otherPlayer);
 
-            // El compañero se fue del todo (o se le venció el tiempo de reconexión): reinicio para esperar a otro
             if (ActivePlayerCount == 1) StartCoroutine(RestartGameplay());
         }
     }
 
-    // ───────────── Reinicio cuando queda uno solo ─────────────
     private IEnumerator RestartGameplay()
     {
-        yield return null; // un frame: si el que se fue era el Master, Photon ya me pasó el rol
+        yield return null;
 
         if (!PhotonNetwork.InRoom || !PhotonNetwork.IsMasterClient || ActivePlayerCount != 1) yield break;
         Debug.Log("[PhotonManager] Quedé solo: reinicio el gameplay y vuelvo a la sala central");
 
-        // 1) Borrar el estado de puzzles y puertas guardado en la sala (menos la contraseña)
         var reset = new Hashtable();
         foreach (var key in PhotonNetwork.CurrentRoom.CustomProperties.Keys)
             if (!PASSWORD_KEY.Equals(key) && !HAS_PASSWORD_KEY.Equals(key))
                 reset[key] = null;
         if (reset.Count > 0) PhotonNetwork.CurrentRoom.SetCustomProperties(reset);
 
-        // 2) Olvidar mi posición: al recargar aparezco en el spawn de la sala central
         PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable
         {
             { PlayerPositionSync.POS_KEY, null },
@@ -412,7 +405,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         });
         PlayerPositionSync.ClearLocalPose();
 
-        // 3) Esperar a que el servidor confirme el borrado (máx. 2 s) para que la escena nueva lea la sala limpia
         float timeout = 2f;
         while (timeout > 0f && RoomHasAnyKey(reset))
         {
@@ -420,7 +412,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             yield return null;
         }
 
-        // 4) Borrar los objetos de red (mi jugador incluido) y recargar la escena de juego
         PhotonNetwork.DestroyAll();
         PhotonNetwork.LoadLevel(gameSceneName);
     }

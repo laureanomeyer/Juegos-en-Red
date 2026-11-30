@@ -2,9 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// GAME LOOP. Base común de los puzzles. Guarda el ID y las puertas asociadas,
-// y cuando el puzzle cambia de estado manda la señal: abre (true) o cierra (false) sus puertas.
-// Cada puzzle concreto solo decide CUÁNDO está resuelto y llama a SetSolved().
 public abstract class PuzzleBase : MonoBehaviour, IPuzzle
 {
     [Tooltip("ID único del puzzle (sirve para progreso, guardado, UI...)")]
@@ -35,7 +32,6 @@ public abstract class PuzzleBase : MonoBehaviour, IPuzzle
                 continue;
             }
 
-            // Un prefab arrastrado desde el Project no es la puerta que está en la escena
             if (!go.scene.IsValid())
             {
                 Debug.LogError($"[Puzzle {puzzleId}] '{go.name}' en Doors es un asset del Project, no un objeto de la escena. Arrastrá la puerta desde la Hierarchy.", this);
@@ -59,8 +55,7 @@ public abstract class PuzzleBase : MonoBehaviour, IPuzzle
 
     protected void SetSolved(bool solved)
     {
-        if (IsSolved == solved) return;   // nada nuevo que avisar
-
+        if (IsSolved == solved) return;
         IsSolved = solved;
         puzzleIsDone = solved;
 

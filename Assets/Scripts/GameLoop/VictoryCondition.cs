@@ -2,12 +2,6 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// GAME LOOP. Condición de victoria: se gana cuando todos los puzzles de la lista están resueltos.
-// Alcanza con poner el último (el laberinto): los puzzles van en orden y cada uno bloquea el camino al siguiente.
-// No conviene poner el de placas: su Sala 1 se "desresuelve" a propósito al sacar peso.
-//
-// No sabe de red: avisa con VictoryRequested / RestartRequested y la red responde con ApplyVictory().
-// Sin red, gana y reinicia directo.
 public class VictoryCondition : MonoBehaviour
 {
     [Tooltip("Puzzles que tienen que estar resueltos para ganar (normalmente solo Puzzle3_Laberinto)")]
@@ -32,9 +26,9 @@ public class VictoryCondition : MonoBehaviour
         }
     }
 
-    public event Action<bool> VictoryChanged;   // para la UI
-    public event Action VictoryRequested;       // juego ? red
-    public event Action RestartRequested;       // juego ? red (terminó la cuenta regresiva)
+    public event Action<bool> VictoryChanged;
+    public event Action VictoryRequested;
+    public event Action RestartRequested;
 
     void OnEnable()
     {
@@ -56,11 +50,10 @@ public class VictoryCondition : MonoBehaviour
     {
         if (IsVictory || !ConditionMet) return;
 
-        if (VictoryRequested != null) VictoryRequested();   // con red: decide el Master
-        else ApplyVictory(true);                             // sin red: directo
+        if (VictoryRequested != null) VictoryRequested();
+        else ApplyVictory(true);
     }
 
-    // Lo llama la red, igual en todos los clientes
     public void ApplyVictory(bool victory)
     {
         if (IsVictory == victory) return;

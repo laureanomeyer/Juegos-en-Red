@@ -1,13 +1,12 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Va en el Player. Tap en Drop = soltar. Mantener Drop = cargar y lanzar al soltar.
 public class ThrowController : MonoBehaviour
 {
     [Header("Referencias")]
     [SerializeField] InputActionReference dropAction;
     [SerializeField] HandsHolder hands;
-    [SerializeField] Interactor interactor;   // para respetar el bloqueo de input (consolas)
+    [SerializeField] Interactor interactor;
 
     [Header("Carga")]
     [Tooltip("Si soltás la tecla antes de este tiempo, solo se suelta el objeto sin lanzarlo")]
@@ -18,12 +17,10 @@ public class ThrowController : MonoBehaviour
     float _heldTime;
     bool _charging;
 
-    // La UI lee estas dos propiedades
     public bool IsCharging => _charging && _heldTime > tapThreshold;
     public float Charge01 =>
         Mathf.Clamp01((_heldTime - tapThreshold) / Mathf.Max(0.01f, maxChargeTime - tapThreshold));
 
-     //Sistema de arrojado de objetos. no lo usamos por ahora
    
     void OnEnable() => dropAction.action.Enable();
 
@@ -31,7 +28,6 @@ public class ThrowController : MonoBehaviour
     {
         bool locked = interactor != null && interactor.InputLocked;
 
-        // Sin objeto en mano (o con una consola abierta) se cancela cualquier carga
         if (locked || !hands.IsHolding) { Cancel(); return; }
 
         var action = dropAction.action;

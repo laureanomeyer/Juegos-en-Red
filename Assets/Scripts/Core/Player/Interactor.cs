@@ -75,7 +75,7 @@ public class Interactor : MonoBehaviour
 
     public void LockInput(bool locked)
     {
-        if (_consoleLocked == locked) return;   // evita abrir dos veces y desbalancear el contador
+        if (_consoleLocked == locked) return; // evita abrir dos veces y desbalancear el contador
         _consoleLocked = locked;
 
         if (locked) UIState.Open(); else UIState.Close();

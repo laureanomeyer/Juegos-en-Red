@@ -2,16 +2,6 @@ using Photon.Pun;
 using UnityEngine;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
-// NETWORKING. Sincroniza CUÁNDO están apagadas las trampas de un laberinto.
-//
-// - El estado vive en las propiedades de la sala: "traps_<ViewID>" = ServerTimestamp (ms) hasta
-//   el que quedan apagadas. No se guarda "apagado sí/no" sino el instante de fin: así cada cliente
-//   calcula cuánto le falta con el reloj del servidor, y el lag no corre la ventana.
-// - La ventana arranca cuando se APRETÓ el botón (SentServerTimestamp), no cuando llegó al Master.
-// - El Master es el árbitro: respeta el cooldown aunque el botón se apriete desde dos lados.
-//
-// Va en el MISMO GameObject que el PhotonView (los RPC se buscan ahí).
-// PhotonView: Ownership Fixed, Synchronization Off.
 [RequireComponent(typeof(PhotonView), typeof(MazeTrapGroup))]
 public class PhotonMazeTrapSync : MonoBehaviourPunCallbacks
 {
@@ -47,7 +37,6 @@ public class PhotonMazeTrapSync : MonoBehaviourPunCallbacks
         ApplyState();
     }
 
-    // ????????????? Jugador local ? servidor ?????????????
     void HandleDisableRequested()
     {
         if (!PhotonNetwork.InRoom)
@@ -59,7 +48,6 @@ public class PhotonMazeTrapSync : MonoBehaviourPunCallbacks
         photonView.RPC(nameof(RPC_RequestDisable), RpcTarget.MasterClient);
     }
 
-    // ????????????? Árbitro (solo actúa el Master) ?????????????
     [PunRPC]
     void RPC_RequestDisable(PhotonMessageInfo info)
     {
@@ -68,7 +56,6 @@ public class PhotonMazeTrapSync : MonoBehaviourPunCallbacks
         int pressedAt = info.SentServerTimestamp;
         int cooldownMs = Mathf.RoundToInt(_group.Cooldown * 1000f);
 
-        // unchecked: ServerTimestamp es un int que da la vuelta; la resta sigue dando bien
         if (TryReadUntil(out int until) && unchecked(pressedAt - until) < cooldownMs)
         {
             Log("rechazado: todavía apagadas o en cooldown");
@@ -80,7 +67,6 @@ public class PhotonMazeTrapSync : MonoBehaviourPunCallbacks
         PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { Key, newUntil } });
     }
 
-    // ????????????? Estado replicado ?????????????
     public override void OnRoomPropertiesUpdate(Hashtable propertiesThatChanged)
     {
         if (propertiesThatChanged.ContainsKey(Key)) ApplyState();
@@ -92,7 +78,6 @@ public class PhotonMazeTrapSync : MonoBehaviourPunCallbacks
     {
         if (!PhotonNetwork.InRoom || !TryReadUntil(out int until)) return;
 
-        // Si ya venció (por ejemplo al reconectarse) da negativo y no se hace nada
         int remainingMs = unchecked(until - PhotonNetwork.ServerTimestamp);
         if (remainingMs > 0) _group.ApplyDisabled(remainingMs / 1000f);
     }

@@ -49,20 +49,17 @@ public class RadioPushToTalk : MonoBehaviourPunCallbacks
         ApplySpeaker();
     }
 
-    // Sala central = sonido 3D (cercanía). Fuera = 2D (radio, sin distancia).
     private void ApplySpeaker()
     {
         if (speakerSource != null) speakerSource.spatialBlend = InCentralRoom ? 1f : 0f;
     }
 
-    // Si alguien entra (o se reconecta) le mando mi estado actual.
     public override void OnPlayerEnteredRoom(Player newPlayer)
     {
         if (photonView.IsMine)
             photonView.RPC(nameof(RPC_VoiceState), newPlayer, IsPressing, InCentralRoom);
     }
 
-    // Los llama CentralRoomVoiceZone.
     public void EnterCentralRoom()
     {
         if (photonView.IsMine) centralZoneCount++;

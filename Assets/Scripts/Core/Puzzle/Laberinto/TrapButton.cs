@@ -1,7 +1,5 @@
 using UnityEngine;
 
-// GAME LOOP. Botón que apaga por un momento las trampas de un laberinto.
-// Está del lado del jugador que GUÍA (junto al mapa), no en el laberinto que apaga.
 public class TrapButton : MonoBehaviour, IInteractable
 {
     [Tooltip("Las trampas que apaga este botón (las del laberinto del COMPAÑERO)")]
@@ -14,7 +12,6 @@ public class TrapButton : MonoBehaviour, IInteractable
 
     public string Prompt => prompt;
 
-    // Mientras están apagadas o en cooldown el cartel no aparece: así se nota que no se puede apretar
     public bool CanInteract(Interactor who) => traps != null && traps.CanRequestDisable;
 
     public void Interact(Interactor who) => traps.RequestDisable();
