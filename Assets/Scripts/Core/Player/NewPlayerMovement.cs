@@ -59,7 +59,6 @@ public class NewPlayerMovement : MonoBehaviour
         bool wantsSprint = !locked && sprintAction.action.IsPressed()
                            && !(noSprintWhileHolding && hands != null && hands.IsHolding);
 
-        // --- Horizontal ---
         float speed = wantsSprint ? sprintSpeed : walkSpeed;
         if (hands != null) speed *= hands.SpeedMultiplier;
 
@@ -72,8 +71,7 @@ public class NewPlayerMovement : MonoBehaviour
         float accel = acceleration * (grounded ? 1f : airControl);
         _horizontalVel = Vector3.MoveTowards(_horizontalVel, wishDir, accel * Time.deltaTime * Mathf.Max(speed, 1f));
 
-        // --- Vertical ---
-        if (grounded && _verticalVel < 0f) _verticalVel = -2f;   // pegado al suelo
+        if (grounded && _verticalVel < 0f) _verticalVel = -2f;
 
         bool canJump = Time.time - _lastGroundedTime <= coyoteTime;
         if (!locked && canJump && jumpAction.action.WasPressedThisFrame())
@@ -82,16 +80,15 @@ public class NewPlayerMovement : MonoBehaviour
                 ? 1f - hands.Held.Weight * heavyJumpPenalty
                 : 1f;
             _verticalVel = Mathf.Sqrt(jumpHeight * penalty * -2f * gravity);
-            _lastGroundedTime = -999f;   // evita doble salto con coyote time
+            _lastGroundedTime = -999f;
         }
 
         _verticalVel += gravity * Time.deltaTime;
 
-        // --- Mover ---
         Vector3 motion = _horizontalVel + Vector3.up * _verticalVel;
         _cc.Move(motion * Time.deltaTime);
     }
-    // Lo usa el laberinto (trampas). Apaga el CharacterController para poder mover el transform.
+
     public void Teleport(Vector3 position, Quaternion rotation)
     {
         if (hands != null && hands.IsHolding) hands.Drop();

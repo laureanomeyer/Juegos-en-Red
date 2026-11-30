@@ -123,12 +123,10 @@ public class RoomFlowController : MonoBehaviour
         string room = mainMenuPanel.LastRoom;
         if (string.IsNullOrEmpty(room)) return;
 
-        // Primero intenta recuperar el lugar reservado; si no había, sigue en HandleRejoinFailed.
         mainMenuPanel.SetStatus("Volviendo a la sala...");
         PhotonManager.Instance.RejoinOrJoin(room);
     }
 
-    // No había lugar reservado: entra como jugador nuevo (si la sala tiene contraseña, se la pide).
     private void HandleRejoinFailed(string room)
     {
         bool hasPassword = PhotonManager.Instance.CachedRoomList.TryGetValue(room, out var info)

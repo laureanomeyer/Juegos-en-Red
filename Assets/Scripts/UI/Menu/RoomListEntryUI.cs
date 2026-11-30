@@ -11,7 +11,6 @@ public class RoomListEntryUI : MonoBehaviour
     [SerializeField] private GameObject lockIcon;
     [SerializeField] private TMP_Text stateText;
 
-    // Avisa con el nombre de la sala y si tiene contraseña, para que el popup de unión sepa si tiene que pedir clave.
     public void Setup(string roomName, int playerCount, int maxPlayers, bool hasPassword, bool isOpen, Action<string, bool> onSelected)
     {
         if (roomNameText != null) roomNameText.text = roomName;

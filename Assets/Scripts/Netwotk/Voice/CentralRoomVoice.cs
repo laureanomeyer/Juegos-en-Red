@@ -7,7 +7,6 @@ public class CentralRoomVoiceZone : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        // Solo cuenta el CharacterController, para no sumar dos veces por otros colliders del cuerpo
         if (other is not CharacterController) return;
         var radio = other.GetComponentInParent<RadioPushToTalk>();
         if (radio != null) radio.EnterCentralRoom();

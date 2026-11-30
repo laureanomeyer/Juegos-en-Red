@@ -1,10 +1,6 @@
 using System;
 using UnityEngine;
 
-// GAME LOOP. Las trampas invisibles de UN laberinto y su estado "apagadas por un rato".
-// Va en un objeto PADRE de las trampas: cada MazeTrap hija lo encuentra sola.
-// No sabe nada de red: la capa de red escucha DisableRequested y responde con ApplyDisabled().
-// Sin Update: el "volver a prender" es un Invoke que corre solo mientras están apagadas.
 public class MazeTrapGroup : MonoBehaviour
 {
     [Tooltip("Adónde vuelve el jugador que pisa una trampa (normalmente la entrada del laberinto). " +
@@ -23,31 +19,21 @@ public class MazeTrapGroup : MonoBehaviour
     public float DisableDuration => disableDuration;
     public float Cooldown => cooldown;
     public Transform RespawnPoint => respawnPoint != null ? respawnPoint : transform;
-
-    // El botón solo se ofrece si se puede apretar (la capa de red igual lo vuelve a validar)
     public bool CanRequestDisable => !IsDisabled && Time.time >= _rearmTime + cooldown;
-
-    // true = se apagaron, false = se prendieron. Para feedback (luz del botón, sonido) y para las trampas.
     public event Action<bool> DisabledChanged;
-
-    // Del juego hacia la red. Si nadie la escucha (sin red) se aplica directo.
     public event Action DisableRequested;
-
-    // Feedback opcional: sonido, flash en pantalla, etc.
     public event Action<NewPlayerMovement> PlayerCaught;
 
     float _rearmTime = float.NegativeInfinity;
 
-    // Lo llama el botón
     public void RequestDisable()
     {
         if (!CanRequestDisable) return;
 
-        if (DisableRequested != null) DisableRequested();   // con red: decide el Master
-        else ApplyDisabled(disableDuration);                // sin red: directo
+        if (DisableRequested != null) DisableRequested();
+        else ApplyDisabled(disableDuration);
     }
 
-    // Lo llama la red (en todos los clientes) con el tiempo que FALTA, ya descontado el lag
     public void ApplyDisabled(float secondsRemaining)
     {
         if (secondsRemaining <= 0f) return;
@@ -66,7 +52,7 @@ public class MazeTrapGroup : MonoBehaviour
         IsDisabled = false;
         isDisabledView = false;
         _rearmTime = Time.time;
-        DisabledChanged?.Invoke(false);   // las trampas revisan si el jugador quedó parado encima
+        DisabledChanged?.Invoke(false);
     }
 
     void OnDisable()
@@ -76,7 +62,6 @@ public class MazeTrapGroup : MonoBehaviour
         isDisabledView = false;
     }
 
-    // Lo llama MazeTrap cuando el jugador LOCAL la pisa estando activa
     public void Catch(NewPlayerMovement player)
     {
         Transform p = RespawnPoint;

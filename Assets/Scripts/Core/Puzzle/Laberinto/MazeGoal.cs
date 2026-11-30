@@ -1,7 +1,5 @@
 using UnityEngine;
 
-// GAME LOOP. Zona (Is Trigger) al final de un laberinto. Cuando el jugador local entra,
-// avisa al MazePuzzle que se llegó a esa meta. El puzzle ignora metas fuera de orden.
 [RequireComponent(typeof(Collider))]
 public class MazeGoal : MonoBehaviour
 {

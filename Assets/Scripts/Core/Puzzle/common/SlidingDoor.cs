@@ -1,9 +1,6 @@
 using System.Collections;
 using UnityEngine;
 
-// GAME LOOP. Puerta que sube al abrirse y baja al cerrarse, moviendo su transform.
-// Sin Update: la corrutina solo corre mientras la puerta se mueve; en reposo no cuesta nada.
-// No necesita red propia: cada cliente la mueve al recibir el mismo estado del puzzle.
 public class SlidingDoor : MonoBehaviour, IDoor
 {
     [Tooltip("Cuánto se desplaza al abrir, en el espacio local del padre (por defecto, hacia arriba)")]
@@ -32,7 +29,6 @@ public class SlidingDoor : MonoBehaviour, IDoor
     {
         if (IsOpen == open) return;
 
-        // Una corrutina no puede correr en un objeto desactivado
         if (!gameObject.activeInHierarchy)
         {
             Debug.LogWarning($"[SlidingDoor] '{name}' está desactivada en la jerarquía, no se puede mover. Activala.", this);
@@ -50,8 +46,6 @@ public class SlidingDoor : MonoBehaviour, IDoor
     {
         Vector3 start = transform.localPosition;
 
-        // La duración es proporcional a lo que falta recorrer, así invertir el
-        // movimiento a mitad de camino no se siente brusco
         float fullDistance = (_openPosition - _closedPosition).magnitude;
         float time = fullDistance > 0f ? duration * Vector3.Distance(start, target) / fullDistance : 0f;
 

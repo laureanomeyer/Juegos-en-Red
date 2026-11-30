@@ -7,11 +7,10 @@ public class ConsoleInteractable : MonoBehaviour, IInteractable
     [SerializeField] string prompt = "Usar consola [E]";
 
     Interactor _user;
-    UseLock _lock;   // opcional: si no está, la consola nunca queda bloqueada
+    UseLock _lock;
 
     public string Prompt => prompt;
 
-    // Libre para vos solo si nadie la usa acá y tampoco otro jugador
     public bool CanInteract(Interactor who) =>
         _user == null && (_lock == null || !_lock.LockedByOther);
 
@@ -19,7 +18,7 @@ public class ConsoleInteractable : MonoBehaviour, IInteractable
 
     void OnEnable()
     {
-        if (_lock != null) _lock.LocalUseRejected += Close;   // carrera: el servidor la dio al otro
+        if (_lock != null) _lock.LocalUseRejected += Close;
     }
 
     void OnDisable()
@@ -32,12 +31,12 @@ public class ConsoleInteractable : MonoBehaviour, IInteractable
         _user = who;
         uiPanel.SetActive(true);
         who.LockInput(true);
-        who.InteractWhileLocked += Close;   // E dentro de la consola = cerrar
+        who.InteractWhileLocked += Close;
 
         if (_lock != null) _lock.NotifyUseStarted();
     }
 
-    public void Close()   // también lo conectás al botón "Exit"
+    public void Close()
     {
         if (_user == null) return;
 

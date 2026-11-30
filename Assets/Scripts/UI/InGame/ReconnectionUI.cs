@@ -15,7 +15,7 @@ public class ReconnectionUI : MonoBehaviour
 
         PhotonManager.Instance.OnReconnecting += Show;
         PhotonManager.Instance.OnReconnected += Hide;
-        PhotonManager.Instance.OnConnectionLost += Hide; // el manager ya te manda al menú
+        PhotonManager.Instance.OnConnectionLost += Hide; 
     }
 
     private void OnDisable()

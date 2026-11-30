@@ -2,14 +2,6 @@
 using UnityEngine;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
-// NETWORKING. Sincroniza la etapa del laberinto.
-//
-// - El estado vive en las propiedades de la sala: "puzzle_<PuzzleId>" = etapa (0, 1 o 2).
-//   Quien entra tarde o se reconecta encuentra las puertas como estaban.
-// - El Master es el árbitro: solo avanza si la meta pedida es la de la etapa actual.
-//
-// Va en el MISMO GameObject que el PhotonView y el MazePuzzle.
-// PhotonView: Ownership Fixed, Synchronization Off.
 [RequireComponent(typeof(PhotonView), typeof(MazePuzzle))]
 public class PhotonMazePuzzleSync : MonoBehaviourPunCallbacks
 {
@@ -45,7 +37,6 @@ public class PhotonMazePuzzleSync : MonoBehaviourPunCallbacks
         ApplyState();
     }
 
-    // ───────────── Jugador local → servidor ─────────────
     void HandleGoalReachedRequested(int goalIndex)
     {
         if (!PhotonNetwork.InRoom)
@@ -57,7 +48,6 @@ public class PhotonMazePuzzleSync : MonoBehaviourPunCallbacks
         photonView.RPC(nameof(RPC_RequestGoal), RpcTarget.MasterClient, goalIndex);
     }
 
-    // ───────────── Árbitro (solo actúa el Master) ─────────────
     [PunRPC]
     void RPC_RequestGoal(int goalIndex)
     {
@@ -70,7 +60,6 @@ public class PhotonMazePuzzleSync : MonoBehaviourPunCallbacks
         PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { Key, stage + 1 } });
     }
 
-    // ───────────── Estado replicado ─────────────
     public override void OnRoomPropertiesUpdate(Hashtable propertiesThatChanged)
     {
         if (propertiesThatChanged.ContainsKey(Key)) ApplyState();

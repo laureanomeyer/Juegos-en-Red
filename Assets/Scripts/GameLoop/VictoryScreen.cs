@@ -1,8 +1,6 @@
 using TMPro;
 using UnityEngine;
 
-// GAME LOOP. Pantalla de victoria: muestra el panel, la cuenta regresiva y bloquea el input mientras está abierta.
-// Va en un objeto que NO sea el panel (el panel se apaga y se prende).
 public class VictoryScreen : MonoBehaviour
 {
     [SerializeField] VictoryCondition victory;
@@ -47,7 +45,6 @@ public class VictoryScreen : MonoBehaviour
         countdownLabel.text = string.Format(countdownFormat, seconds);
     }
 
-    // Mientras está abierta: sin movimiento ni cámara (UIState) y con el mouse libre
     void SetUiOpen(bool open)
     {
         if (_uiOpen == open) return;

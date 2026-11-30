@@ -11,10 +11,8 @@ public class RemoteConfigManager: MonoBehaviour
 
     async Task InitializeRemoteConfigAsync()
     {
-        // initialize handlers for unity game services
         await UnityServices.InitializeAsync();
 
-        // remote config requires authentication for managing environment information
         if (!AuthenticationService.Instance.IsSignedIn)
         {
             await AuthenticationService.Instance.SignInAnonymouslyAsync();
@@ -23,8 +21,6 @@ public class RemoteConfigManager: MonoBehaviour
 
     async Task Start()
     {
-        // initialize Unity's authentication and core services, however check for internet connection
-        // in order to fail gracefully without throwing exception if connection does not exist
         if (Utilities.CheckForInternetConnection())
         {
             await InitializeRemoteConfigAsync();

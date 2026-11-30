@@ -45,8 +45,6 @@ public class PaintingSlot : MonoBehaviour
             if (painting != null) painting.Released -= HandleReleased;
         _inside.Clear();
     }
-
-    // Si cambian los ids remotos, el estado correcto/incorrecto puede cambiar sin tocar nada
     void OnFetchCompleted(ConfigResponse _) => SyncCorrect();
 
     void SyncCorrect()

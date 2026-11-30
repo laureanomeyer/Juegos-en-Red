@@ -11,7 +11,7 @@ public class WeightCube : PickableObject
 
     protected override void Awake()
     {
-        base.Awake();   // acá PickableObject ya busca el UseLock
+        base.Awake();
         if (Lock != null) Lock.LockedByOtherChanged += HandleLockedByOtherChanged;
     }
 

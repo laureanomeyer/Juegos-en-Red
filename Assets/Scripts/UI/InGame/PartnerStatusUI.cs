@@ -17,7 +17,6 @@ public class PartnerStatusUI : MonoBehaviour
         manager.OnPartnerDisconnected += HandlePartnerDisconnected;
         manager.OnPartnerLeft += HandlePartnerLeft;
 
-        // Estado inicial: si todavía no hay compañero, avisamos que se espera.
         if (manager.HasPartner) Hide();
         else Show("Esperando al otro jugador...");
     }

@@ -106,8 +106,6 @@ public class PlayerSpawner : MonoBehaviour
         if (cc != null) cc.enabled = true;
     }
 
-    // Lugar fijo del jugador en la sala (0 o 1). Se guarda en sus custom properties,
-    // que Photon conserva mientras está caído, así al reconectar recupera el mismo lugar.
     public const string SLOT_KEY = "slot";
 
     private static int GetSlot()

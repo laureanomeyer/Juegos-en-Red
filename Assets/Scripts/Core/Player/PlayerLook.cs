@@ -7,12 +7,12 @@ public class PlayerLook : MonoBehaviour
     [SerializeField] InputActionReference lookAction;
 
     [Header("Referencias")]
-    [SerializeField] Transform playerBody;     // el objeto raíz del jugador (rota en Y)
-    [SerializeField] Transform cameraPivot;    // la cámara o un padre de la cámara (rota en X)
+    [SerializeField] Transform playerBody;
+    [SerializeField] Transform cameraPivot;
     [SerializeField] Interactor interactor;
 
     [Header("Ajustes")]
-    [SerializeField] float sensitivity = 0.12f;   // grados por unidad de delta del mouse
+    [SerializeField] float sensitivity = 0.12f;
     [SerializeField] float minPitch = -85f;
     [SerializeField] float maxPitch = 85f;
 
@@ -32,7 +32,6 @@ public class PlayerLook : MonoBehaviour
     {
         if (interactor != null && interactor.InputLocked) return;
 
-        // El delta del mouse ya es por frame: NO se multiplica por Time.deltaTime
         Vector2 delta = lookAction.action.ReadValue<Vector2>() * sensitivity;
 
         if (delta != Vector2.zero) 

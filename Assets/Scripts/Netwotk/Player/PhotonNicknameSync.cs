@@ -2,8 +2,6 @@ using Photon.Pun;
 using Photon.Realtime;
 using UnityEngine;
 
-// NETWORKING. Va en la raíz del prefab del jugador (junto al PhotonView).
-// Lee el nickname del dueño de este jugador y se lo pasa al cartel del GameLoop.
 [RequireComponent(typeof(PhotonView))]
 public class PhotonNicknameSync : MonoBehaviourPunCallbacks
 {
@@ -34,7 +32,6 @@ public class PhotonNicknameSync : MonoBehaviourPunCallbacks
             : player.NickName;
     }
 
-    // Si alguien cambia su nombre con la sala ya armada, se actualiza el cartel
     public override void OnPlayerPropertiesUpdate(Player targetPlayer, ExitGames.Client.Photon.Hashtable changedProps)
     {
         if (nameTag != null && targetPlayer == photonView.Owner) Refresh();
