@@ -55,6 +55,29 @@ public class MazeBuilder : MonoBehaviour
         "#.....T....S#\n" +
         "###########D#";
 
+    // Versiones chicas (9x9). Mismo recorrido general: B entra abajo-izq y sale arriba-der; A al revés.
+    public const string PresetBChico =
+        "#######.#\n" +
+        "#T#....G#\n" +
+        "#.#.###.#\n" +
+        "#.#.T.#.#\n" +
+        "#.###.###\n" +
+        "#...#...#\n" +
+        "###.###T#\n" +
+        "#S..T...#\n" +
+        "#.#######";
+
+    public const string PresetAChico =
+        "#.#######\n" +
+        "#G....T.#\n" +
+        "#######.#\n" +
+        "#..T#...#\n" +
+        "#.#.#T###\n" +
+        "#.#...#T#\n" +
+        "#.#####.#\n" +
+        "#......S#\n" +
+        "#######D#";
+
     [Tooltip("El dibujo del laberinto. Todas las filas tienen que tener el mismo largo.")]
     [SerializeField, TextArea(13, 30)] string layout = PresetB;
     [Tooltip("Se agrega a los nombres generados: TrampasB, MetaB, RT_MapaB...")]
@@ -69,6 +92,15 @@ public class MazeBuilder : MonoBehaviour
     [Header("Materiales del laberinto (opcionales)")]
     [SerializeField] Material wallMaterial;
     [SerializeField] Material floorMaterial;
+
+    [Header("Modelos (opcionales: si están, reemplazan a los cubos grises)")]
+    [Tooltip("PREFAB de un panel de pared (no el mesh suelto). Se pone uno en cada cara de pared que da a un pasillo " +
+             "y se ajusta solo al tamaño de la casilla. Las colisiones las siguen haciendo cubos invisibles.")]
+    [SerializeField] GameObject wallPrefab;
+    [Tooltip("PREFAB de una baldosa de piso. Se pone una por casilla y se ajusta sola.")]
+    [SerializeField] GameObject floorPrefab;
+    [Tooltip("Tildalo si las paredes se ven al revés (invisibles desde el pasillo o mirando hacia adentro)")]
+    [SerializeField] bool flipWallFacing;
 
     [Header("Puzzle")]
     [SerializeField] MazePuzzle puzzle;
@@ -102,6 +134,20 @@ public class MazeBuilder : MonoBehaviour
     {
         Undo.RecordObject(this, UndoName);
         layout = PresetA; suffix = "A"; goalIndex = 1;
+    }
+
+    [ContextMenu("Cargar preset B chico (9x9)")]
+    void LoadPresetBChico()
+    {
+        Undo.RecordObject(this, UndoName);
+        layout = PresetBChico; suffix = "B"; goalIndex = 0;
+    }
+
+    [ContextMenu("Cargar preset A chico (9x9)")]
+    void LoadPresetAChico()
+    {
+        Undo.RecordObject(this, UndoName);
+        layout = PresetAChico; suffix = "A"; goalIndex = 1;
     }
 
     [ContextMenu("Borrar laberinto generado")]
@@ -150,9 +196,14 @@ public class MazeBuilder : MonoBehaviour
         Vector3 Cell(Vector2Int p) =>
             new Vector3((p.y - (w - 1) * 0.5f) * cellSize, 0f, ((h - 1) * 0.5f - p.x) * cellSize);
 
-        // ── Piso ──
-        NewPrimitive(PrimitiveType.Cube, "Piso", root, new Vector3(0f, -0.1f, 0f),
-                     new Vector3(w * cellSize, 0.2f, h * cellSize), floorMaterial, true);
+        // ── Piso (el cubo siempre hace la colisión; si hay modelo, queda invisible) ──
+        GameObject floorGo = NewPrimitive(PrimitiveType.Cube, "Piso", root, new Vector3(0f, -0.1f, 0f),
+                                          new Vector3(w * cellSize, 0.2f, h * cellSize), floorMaterial, true);
+        if (floorPrefab != null)
+        {
+            floorGo.GetComponent<Renderer>().enabled = false;
+            BuildFloorModels(rows, root, Cell);
+        }
 
         Transform mapRoot = NewEmpty("Mapa (layer MazeMap)", root, Vector3.zero);
         MapQuad("Piso", mapRoot, Vector3.zero, w * cellSize, h * cellSize, 0.01f, mMapFloor, mapLayer);
@@ -170,11 +221,14 @@ public class MazeBuilder : MonoBehaviour
                 int len = c - s;
 
                 Vector3 center = (Cell(new Vector2Int(r, s)) + Cell(new Vector2Int(r, c - 1))) * 0.5f;
-                NewPrimitive(PrimitiveType.Cube, $"Pared_{r}_{s}", walls, center + Vector3.up * (wallHeight * 0.5f),
-                             new Vector3(len * cellSize, wallHeight, cellSize), wallMaterial, true);
+                GameObject wallGo = NewPrimitive(PrimitiveType.Cube, $"Pared_{r}_{s}", walls, center + Vector3.up * (wallHeight * 0.5f),
+                                                 new Vector3(len * cellSize, wallHeight, cellSize), wallMaterial, true);
+                if (wallPrefab != null) wallGo.GetComponent<Renderer>().enabled = false;   // colisión invisible
                 MapQuad($"Pared_{r}_{s}", mapRoot, center, len * cellSize, cellSize, 0.02f, mMapWall, mapLayer);
             }
         }
+
+        if (wallPrefab != null) BuildWallModels(rows, root, Cell);
 
         // ── Camino a la salida (solo en el mapa) ──
         float line = cellSize * 0.22f;
@@ -302,6 +356,94 @@ public class MazeBuilder : MonoBehaviour
         Undo.CollapseUndoOperations(undoGroup);
         EditorSceneManager.MarkSceneDirty(gameObject.scene);
         Debug.Log($"[MazeBuilder] Laberinto {suffix}: {w}x{h} casillas, {traps} trampas, camino de {path.Count} casillas.", this);
+    }
+
+    // ───────────── Modelos del pack ─────────────
+    // Un panel en cada cara de pared que da a un lugar caminable (o al exterior del laberinto)
+    void BuildWallModels(string[] rows, Transform root, System.Func<Vector2Int, Vector3> cell)
+    {
+        int h = rows.Length, w = rows[0].Length;
+        Transform parent = NewEmpty("Paredes (modelo)", root, Vector3.zero);
+        Bounds b = MeasureBounds(wallPrefab);
+
+        // El ancho del panel puede venir en X o en Z: se detecta solo
+        bool widthAlongZ = b.size.z > b.size.x;
+        float width = Mathf.Max(0.001f, widthAlongZ ? b.size.z : b.size.x);
+        float thick = widthAlongZ ? b.size.x : b.size.z;
+        Quaternion extra = widthAlongZ ? Quaternion.Euler(0f, 90f, 0f) : Quaternion.identity;
+        Vector3 scale = widthAlongZ
+            ? new Vector3(1f, wallHeight / Mathf.Max(0.001f, b.size.y), cellSize / width)
+            : new Vector3(cellSize / width, wallHeight / Mathf.Max(0.001f, b.size.y), 1f);
+
+        Vector2Int[] dirs = { new(-1, 0), new(1, 0), new(0, -1), new(0, 1) };
+        for (int r = 0; r < h; r++)
+            for (int c = 0; c < w; c++)
+            {
+                if (rows[r][c] != '#') continue;
+                var cur = new Vector2Int(r, c);
+
+                foreach (var d in dirs)
+                {
+                    var n = cur + d;
+                    bool inside = n.x >= 0 && n.x < h && n.y >= 0 && n.y < w;
+                    if (inside && rows[n.x][n.y] == '#') continue;   // pared con pared: no se ve
+
+                    Vector3 dir = (new Vector3(d.y, 0f, -d.x)).normalized;   // fila-1 = +Z, columna+1 = +X
+                    Vector3 face = cell(cur) + dir * (cellSize * 0.5f);
+                    Quaternion rot = Quaternion.LookRotation(flipWallFacing ? -dir : dir) * extra;
+
+                    // El panel queda apoyado en la cara, con su grosor hacia adentro de la pared
+                    Vector3 center = face - dir * (thick * 0.5f) + Vector3.up * (wallHeight * 0.5f);
+                    PlaceModel(wallPrefab, parent, $"Pared_{r}_{c}", center, rot, scale, b);
+                }
+            }
+    }
+
+    // Una baldosa por casilla caminable, con la cara de arriba en Y = 0
+    void BuildFloorModels(string[] rows, Transform root, System.Func<Vector2Int, Vector3> cell)
+    {
+        Transform parent = NewEmpty("Piso (modelo)", root, Vector3.zero);
+        Bounds b = MeasureBounds(floorPrefab);
+        Vector3 scale = new Vector3(cellSize / Mathf.Max(0.001f, b.size.x), 1f, cellSize / Mathf.Max(0.001f, b.size.z));
+
+        for (int r = 0; r < rows.Length; r++)
+            for (int c = 0; c < rows[0].Length; c++)
+            {
+                if (rows[r][c] == '#') continue;
+                Vector3 center = cell(new Vector2Int(r, c)) + Vector3.down * (b.size.y * 0.5f);
+                PlaceModel(floorPrefab, parent, $"Piso_{r}_{c}", center, Quaternion.identity, scale, b);
+            }
+    }
+
+    // Instancia el modelo para que el CENTRO de sus bounds quede en "center", sin importar dónde tenga el pivote
+    static void PlaceModel(GameObject prefab, Transform parent, string name, Vector3 center,
+                           Quaternion rot, Vector3 scale, Bounds b)
+    {
+        var go = Instantiate(prefab, parent);
+        Undo.RegisterCreatedObjectUndo(go, UndoName);
+        go.name = name;
+        go.transform.localRotation = rot;
+        go.transform.localScale = scale;
+        go.transform.localPosition = center - rot * Vector3.Scale(b.center, scale);
+
+        // Las colisiones las hacen los cubos invisibles: sacamos las del modelo para no duplicar
+        foreach (var col in go.GetComponentsInChildren<Collider>(true)) DestroyImmediate(col);
+        foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = true;
+    }
+
+    // Tamaño y centro del modelo en su espacio local (sin rotar ni escalar)
+    static Bounds MeasureBounds(GameObject prefab)
+    {
+        var temp = Instantiate(prefab);
+        temp.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+        temp.transform.localScale = Vector3.one;
+
+        var renderers = temp.GetComponentsInChildren<Renderer>();
+        Bounds b = renderers.Length > 0 ? renderers[0].bounds : new Bounds(Vector3.zero, Vector3.one);
+        for (int i = 1; i < renderers.Length; i++) b.Encapsulate(renderers[i].bounds);
+
+        DestroyImmediate(temp);
+        return b;
     }
 
     // ───────────── Lectura del dibujo ─────────────
