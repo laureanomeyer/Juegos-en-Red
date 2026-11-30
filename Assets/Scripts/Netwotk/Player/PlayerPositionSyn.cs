@@ -3,16 +3,11 @@ using Photon.Realtime;
 using UnityEngine;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
-// Guarda la posición del jugador local en sus custom properties de Photon cada cierto tiempo.
-// Photon conserva esas propiedades mientras el jugador está caído (PlayerTtl),
-// así al reconectar sabemos dónde estaba. No se guarda nada en disco.
 [RequireComponent(typeof(PhotonView))]
 public class PlayerPositionSync : MonoBehaviourPun
 {
     public const string POS_KEY = "pos";
     public const string ROT_KEY = "rotY";
-    public const string ROOM_KEY = "posRoom";
-
     private const float MIN_DISTANCE = 0.1f; // si no se movió esto, no se manda nada
     [SerializeField] private float sendInterval = 1f; // cada cuánto se revisa
 
@@ -28,6 +23,12 @@ public class PlayerPositionSync : MonoBehaviourPun
     {
         if (!photonView.IsMine || !PhotonNetwork.InRoom) return;
 
+        // TEST paso 3 (borrar después): con P imprime la posición guardada de cada jugador
+        if (UnityEngine.InputSystem.Keyboard.current.pKey.wasPressedThisFrame)
+            foreach (var p in PhotonNetwork.PlayerList)
+                if (TryGetSavedPose(p, out var pos, out var rot))
+                    Debug.Log($"[PosSync] {p.NickName}: {pos} rotY {rot.eulerAngles.y:0}");
+
         timer += Time.deltaTime;
         if (timer < sendInterval) return;
         timer = 0f;
@@ -38,13 +39,11 @@ public class PlayerPositionSync : MonoBehaviourPun
         PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable
         {
             { POS_KEY, transform.position },
-            { ROT_KEY, transform.eulerAngles.y },
-            { ROOM_KEY, PhotonNetwork.CurrentRoom.Name }
+            { ROT_KEY, transform.eulerAngles.y }
         });
     }
 
-    // Lo usa el PlayerSpawner al reconectar: devuelve la última posición guardada de ese jugador
-    // en la sala actual.
+    // Lo usa el PlayerSpawner al reconectar
     public static bool TryGetSavedPose(Player player, out Vector3 position, out Quaternion rotation)
     {
         position = Vector3.zero;
@@ -53,24 +52,10 @@ public class PlayerPositionSync : MonoBehaviourPun
         if (player == null || !player.CustomProperties.TryGetValue(POS_KEY, out object pos))
             return false;
 
-        // La posición es de otra sala: no sirve.
-        if (!PhotonNetwork.InRoom
-            || !player.CustomProperties.TryGetValue(ROOM_KEY, out object room)
-            || (string)room != PhotonNetwork.CurrentRoom.Name)
-            return false;
-
         position = (Vector3)pos;
         if (player.CustomProperties.TryGetValue(ROT_KEY, out object rotY))
             rotation = Quaternion.Euler(0f, (float)rotY, 0f);
 
         return true;
-    }
-
-    // Sala nueva: no arrastrar la posición de la sala anterior.
-    public static void ClearLocalPose()
-    {
-        PhotonNetwork.LocalPlayer.CustomProperties.Remove(POS_KEY);
-        PhotonNetwork.LocalPlayer.CustomProperties.Remove(ROT_KEY);
-        PhotonNetwork.LocalPlayer.CustomProperties.Remove(ROOM_KEY);
     }
 }
