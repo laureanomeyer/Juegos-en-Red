@@ -6440,7 +6440,15 @@ PrefabInstance:
       value: 13
       objectReference: {fileID: 0}
     - target: {fileID: 8922995442360375657, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
+      propertyPath: expectedIdKey
+      value: poke_4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8922995442360375657, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
       propertyPath: expectedPaintingId
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8922995442360375657, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
+      propertyPath: fallbackExpectedId
       value: 4
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -13138,6 +13146,26 @@ PrefabInstance:
       propertyPath: sceneViewId
       value: 4
       objectReference: {fileID: 0}
+    - target: {fileID: 265165680546803598, guid: 61d32de75e5536f4896061557bcf7a52, type: 3}
+      propertyPath: remoteKey
+      value: poke_3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2561133442729137252, guid: 61d32de75e5536f4896061557bcf7a52, type: 3}
+      propertyPath: remoteKey
+      value: poke_2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2866525349157093703, guid: 61d32de75e5536f4896061557bcf7a52, type: 3}
+      propertyPath: remoteKey
+      value: poke_4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4075830744710128333, guid: 61d32de75e5536f4896061557bcf7a52, type: 3}
+      propertyPath: pokemonId
+      value: 22
+      objectReference: {fileID: 0}
+    - target: {fileID: 4075830744710128333, guid: 61d32de75e5536f4896061557bcf7a52, type: 3}
+      propertyPath: remoteKey
+      value: poke_1
+      objectReference: {fileID: 0}
     - target: {fileID: 6880542152563004056, guid: 61d32de75e5536f4896061557bcf7a52, type: 3}
       propertyPath: m_Name
       value: PC
@@ -17552,8 +17580,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.7129936, y: 3.1236954, z: 0.113928795}
-  m_Center: {x: 0.51307774, y: 1.0618477, z: 2.0350242}
+  m_Size: {x: 3.127657, y: 3.1236954, z: 0.113928795}
+  m_Center: {x: 1.2204094, y: 1.0618477, z: 2.0350242}
 --- !u!1 &1080683450
 GameObject:
   m_ObjectHideFlags: 0
@@ -23435,6 +23463,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1394880713}
   - component: {fileID: 1394880712}
+  - component: {fileID: 1394880714}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -23475,6 +23504,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1394880714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1394880711}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dcc6e6b952ad4245b3ffa6b10f07d58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RemoteConfigManager
 --- !u!1001 &1396909653
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26844,6 +26885,10 @@ PrefabInstance:
       propertyPath: sceneViewId
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 8922995442360375657, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
+      propertyPath: expectedIdKey
+      value: poke_1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -28380,7 +28425,15 @@ PrefabInstance:
       value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 8922995442360375657, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
+      propertyPath: expectedIdKey
+      value: poke_3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8922995442360375657, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
       propertyPath: expectedPaintingId
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8922995442360375657, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
+      propertyPath: fallbackExpectedId
       value: 3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -31058,7 +31111,15 @@ PrefabInstance:
       value: 11
       objectReference: {fileID: 0}
     - target: {fileID: 8922995442360375657, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
+      propertyPath: expectedIdKey
+      value: poke_2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8922995442360375657, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
       propertyPath: expectedPaintingId
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8922995442360375657, guid: 875c3c02f6b62b4499682fad178a6774, type: 3}
+      propertyPath: fallbackExpectedId
       value: 2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -36314,6 +36375,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 200185867}
     m_Modifications:
+    - target: {fileID: -3783001939937165552, guid: 73925da58bb78024585467a95dba5491, type: 3}
+      propertyPath: idKey
+      value: poke_2
+      objectReference: {fileID: 0}
     - target: {fileID: 1267099661429051045, guid: 73925da58bb78024585467a95dba5491, type: 3}
       propertyPath: m_LocalPosition.x
       value: -12.25
@@ -37656,6 +37721,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 200185867}
     m_Modifications:
+    - target: {fileID: -8911999236578697404, guid: fddf2a28d8d83124e838f4ef5c61d11e, type: 3}
+      propertyPath: idKey
+      value: poke_1
+      objectReference: {fileID: 0}
     - target: {fileID: 489827904286797781, guid: fddf2a28d8d83124e838f4ef5c61d11e, type: 3}
       propertyPath: m_LocalPosition.x
       value: -10.08
@@ -37726,6 +37795,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 200185867}
     m_Modifications:
+    - target: {fileID: -1414142745854944192, guid: b0cf0eae376f559428360133c6a4cd0b, type: 3}
+      propertyPath: idKey
+      value: poke_3
+      objectReference: {fileID: 0}
     - target: {fileID: 4738241898964373612, guid: b0cf0eae376f559428360133c6a4cd0b, type: 3}
       propertyPath: m_Name
       value: Paint3
@@ -39067,6 +39140,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 200185867}
     m_Modifications:
+    - target: {fileID: 1435689384647565724, guid: be1842bd488c48640910d77f5181f38c, type: 3}
+      propertyPath: idKey
+      value: poke_4
+      objectReference: {fileID: 0}
     - target: {fileID: 4042605309994436291, guid: be1842bd488c48640910d77f5181f38c, type: 3}
       propertyPath: m_LocalPosition.x
       value: -10.15

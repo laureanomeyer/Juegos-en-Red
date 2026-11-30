@@ -2,32 +2,35 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using Unity.Services.RemoteConfig;
 using UnityEngine;
 using UnityEngine.Networking;
 
-// Datos de un Pokémon ya listos para usar
 public class PokemonData
 {
     public int Id;
-    public string Name;     // como lo manda la API, ej: "pikachu"
-    public Sprite Sprite;   // 1 unidad de ancho (Pixels Per Unit = ancho de la imagen)
+    public string Name;     
+    public Sprite Sprite;   
 
     public string DisplayName =>
         string.IsNullOrEmpty(Name) ? "" : char.ToUpper(Name[0]) + Name.Substring(1);
 }
 
-// Solo los campos que usamos de la respuesta de https://pokeapi.co/api/v2/pokemon/{id}
-// (JsonUtility ignora el resto del JSON)
+
+public static class RemoteIds
+{
+    public static int Get(string key, int fallback)
+    {
+        if (string.IsNullOrEmpty(key)) return fallback;
+        var config = RemoteConfigService.Instance.appConfig;
+        return config.HasKey(key) ? config.GetInt(key) : fallback;
+    }
+}
+
 [Serializable] class PokeApiSprites { public string front_default; }
 [Serializable] class PokeApiPokemon { public int id; public string name; public PokeApiSprites sprites; }
 [Serializable] class PokeApiCacheInfo { public int id; public string name; }
 
-// SERVICIO. Descarga el sprite y el nombre de un Pokémon desde PokeAPI.
-// No usa Photon ni conoce el juego: es independiente, cualquier script lo puede pedir.
-//
-// La política de uso de PokeAPI pide cachear localmente todo lo que se descarga, así que:
-//   1) memoria  -> 2) disco (persistentDataPath/pokemon)  -> 3) red (solo si falta).
-// Se crea solo la primera vez que alguien lo usa.
 public class PokemonService : MonoBehaviour
 {
     const string ApiUrl = "https://pokeapi.co/api/v2/pokemon/";
@@ -54,8 +57,6 @@ public class PokemonService : MonoBehaviour
 
     string CacheFolder => Path.Combine(Application.persistentDataPath, "pokemon");
 
-    // Pide un Pokémon por su número de Pokédex. onDone recibe null si no se pudo obtener.
-    // Si ya está en memoria se llama en el acto; si ya hay una descarga en curso, se suma a la espera.
     public void Get(int pokemonId, Action<PokemonData> onDone)
     {
         if (_memory.TryGetValue(pokemonId, out var cached))
