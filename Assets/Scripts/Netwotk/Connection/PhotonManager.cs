@@ -117,6 +117,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             CustomRoomPropertiesForLobby = new[] { PASSWORD_KEY, HAS_PASSWORD_KEY }
         };
 
+        PlayerPositionSync.ClearLocalPose(); // sala nueva: no arrastrar la posición de la anterior
         RunWhenVoiceIdle(() => PhotonNetwork.CreateRoom(roomName, options));
     }
 
@@ -138,6 +139,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             }
         }
 
+        PlayerPositionSync.ClearLocalPose(); // sala nueva: no arrastrar la posición de la anterior
         RunWhenVoiceIdle(() => PhotonNetwork.JoinRoom(roomName));
     }
 
