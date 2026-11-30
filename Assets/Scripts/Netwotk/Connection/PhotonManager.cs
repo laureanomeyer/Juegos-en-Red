@@ -117,6 +117,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             CustomRoomPropertiesForLobby = new[] { PASSWORD_KEY, HAS_PASSWORD_KEY }
         };
 
+        PlayerPositionSync.ClearLocalPose(); // sala nueva: no arrastrar la posición de la anterior
         RunWhenVoiceIdle(() => PhotonNetwork.CreateRoom(roomName, options));
     }
 
@@ -138,6 +139,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             }
         }
 
+        PlayerPositionSync.ClearLocalPose(); // sala nueva: no arrastrar la posición de la anterior
         RunWhenVoiceIdle(() => PhotonNetwork.JoinRoom(roomName));
     }
 
@@ -192,11 +194,11 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         if (PhotonNetwork.InRoom) PhotonNetwork.LeaveRoom(becomeInactive: false);
         else GoToMenu();
     }
+    // La voz todavía está yendo a la sala (cualquier estado intermedio): no hay que salir en este momento
     private static bool VoiceEnteringRoom(LoadBalancingClient c) =>
-        c.State == ClientState.Joining
-        || c.State == ClientState.DisconnectingFromMasterServer
-        || c.State == ClientState.ConnectingToGameServer
-        || c.State == ClientState.ConnectedToGameServer;
+        !c.InRoom
+        && c.State != ClientState.Disconnected
+        && c.State != ClientState.PeerCreated;
     private void RunWhenVoiceIdle(Action action)
     {
         if (voiceWait != null) StopCoroutine(voiceWait);
@@ -221,7 +223,13 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     }
 
     private static bool VoiceBusy(LoadBalancingClient c) =>
-        c.InRoom || c.State == ClientState.Joining || c.State == ClientState.Leaving;
+        c.InRoom
+        || c.State == ClientState.Joining
+        || c.State == ClientState.Leaving
+        || c.State == ClientState.DisconnectingFromMasterServer
+        || c.State == ClientState.ConnectingToGameServer
+        || c.State == ClientState.ConnectedToGameServer
+        || c.State == ClientState.DisconnectingFromGameServer;
 
     public override void OnConnectedToMaster()
     {
