@@ -72,5 +72,6 @@ public class PlayerPositionSync : MonoBehaviourPun
         PhotonNetwork.LocalPlayer.CustomProperties.Remove(POS_KEY);
         PhotonNetwork.LocalPlayer.CustomProperties.Remove(ROT_KEY);
         PhotonNetwork.LocalPlayer.CustomProperties.Remove(ROOM_KEY);
+        PhotonNetwork.LocalPlayer.CustomProperties.Remove(PlayerSpawner.SLOT_KEY); // el lugar (capa/puerta) también es por sala
     }
 }

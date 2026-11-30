@@ -106,11 +106,26 @@ public class PlayerSpawner : MonoBehaviour
         if (cc != null) cc.enabled = true;
     }
 
-    private string GetLayerName()
+    // Lugar fijo del jugador en la sala (0 o 1). Se guarda en sus custom properties,
+    // que Photon conserva mientras está caído, así al reconectar recupera el mismo lugar.
+    public const string SLOT_KEY = "slot";
+
+    private static int GetSlot()
     {
-        int index = System.Array.IndexOf(PhotonNetwork.PlayerList, PhotonNetwork.LocalPlayer);
-        return index <= 0 ? firstPlayerLayer : secondPlayerLayer;
+        var me = PhotonNetwork.LocalPlayer;
+        if (me.CustomProperties.TryGetValue(SLOT_KEY, out object saved)) return (int)saved;
+
+        bool slot0Taken = false;
+        foreach (var other in PhotonNetwork.PlayerListOthers)
+            if (other.CustomProperties.TryGetValue(SLOT_KEY, out object s) && (int)s == 0)
+                slot0Taken = true;
+
+        int slot = slot0Taken ? 1 : 0;
+        me.SetCustomProperties(new ExitGames.Client.Photon.Hashtable { { SLOT_KEY, slot } });
+        return slot;
     }
+
+    private string GetLayerName() => GetSlot() == 0 ? firstPlayerLayer : secondPlayerLayer;
 
     private void SpawnLocalPlayer()
     {
@@ -119,8 +134,7 @@ public class PlayerSpawner : MonoBehaviour
 
         if (spawnPoints != null && spawnPoints.Length > 0)
         {
-            int index = System.Array.IndexOf(PhotonNetwork.PlayerList, PhotonNetwork.LocalPlayer);
-            Transform point = spawnPoints[Mathf.Max(index, 0) % spawnPoints.Length];
+            Transform point = spawnPoints[GetSlot() % spawnPoints.Length];
             position = point.position;
             rotation = point.rotation;
         }
