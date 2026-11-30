@@ -48,6 +48,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     private bool isRejoining;
     private string menuRejoinRoom; // sala que se intenta recuperar desde el menú
     private Coroutine voiceWait;
+    private Coroutine leaveRoutine;
 
     public IReadOnlyDictionary<string, RoomInfo> CachedRoomList => cachedRoomList;
     public bool IsReady => PhotonNetwork.IsConnectedAndReady;
@@ -116,7 +117,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             CustomRoomPropertiesForLobby = new[] { PASSWORD_KEY, HAS_PASSWORD_KEY }
         };
 
-        // Esperamos a que Voice haya salido de su sala anterior para no chocar con el mismo UserId
         RunWhenVoiceIdle(() => PhotonNetwork.CreateRoom(roomName, options));
     }
 
@@ -141,7 +141,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         RunWhenVoiceIdle(() => PhotonNetwork.JoinRoom(roomName));
     }
 
-    // Botón "Volver a <sala>": primero intenta recuperar el lugar reservado (mismo UserId).
     public void RejoinOrJoin(string roomName)
     {
         if (!PhotonNetwork.IsConnectedAndReady)
@@ -169,11 +168,35 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             return;
         }
 
-        PhotonNetwork.LeaveRoom(becomeInactive: false);
+        if (leaveRoutine != null) return;
+        leaveRoutine = StartCoroutine(LeaveWhenVoiceSettled());
     }
 
-    // ───────────── Voz ─────────────
-    // Ejecuta la acción cuando el cliente de voz ya no está dentro de una sala (o vence el timeout).
+    private IEnumerator LeaveWhenVoiceSettled()
+    {
+        var voice = PunVoiceClient.Instance;
+        var client = voice != null ? voice.Client : null;
+
+        if (client != null)
+            Debug.Log($"[PhotonManager] Estado de Voice al salir: {client.State}");
+
+        float timeout = voiceLeaveTimeout;
+        while (client != null && VoiceEnteringRoom(client) && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        leaveRoutine = null;
+
+        if (PhotonNetwork.InRoom) PhotonNetwork.LeaveRoom(becomeInactive: false);
+        else GoToMenu();
+    }
+    private static bool VoiceEnteringRoom(LoadBalancingClient c) =>
+        c.State == ClientState.Joining
+        || c.State == ClientState.DisconnectingFromMasterServer
+        || c.State == ClientState.ConnectingToGameServer
+        || c.State == ClientState.ConnectedToGameServer;
     private void RunWhenVoiceIdle(Action action)
     {
         if (voiceWait != null) StopCoroutine(voiceWait);
@@ -194,17 +217,14 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
         voiceWait = null;
 
-        // Si en el medio se perdió la conexión, no mandamos la orden
         if (PhotonNetwork.IsConnectedAndReady) action();
     }
 
     private static bool VoiceBusy(LoadBalancingClient c) =>
         c.InRoom || c.State == ClientState.Joining || c.State == ClientState.Leaving;
 
-    // ───────────── Conexión y lobby de Photon ─────────────
     public override void OnConnectedToMaster()
     {
-        // Si estamos reconectando a una sala, Photon sigue solo con el rejoin.
         if (isRejoining) return;
 
         cachedRoomList.Clear();
@@ -218,7 +238,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnDisconnected(DisconnectCause cause)
     {
-        // Lo cortamos nosotros a propósito, no hay nada que recuperar.
         if (cause == DisconnectCause.DisconnectByClientLogic) return;
 
         bool transient = cause == DisconnectCause.ClientTimeout || cause == DisconnectCause.ServerTimeout;
@@ -249,7 +268,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         Invoke(nameof(RecoverConnection), recoverDelay);
     }
 
-    // Deja el cliente de nuevo en el lobby de Photon, con un delay para no entrar en loop si no hay internet.
     private void RecoverConnection()
     {
         var state = PhotonNetwork.NetworkClientState;
@@ -260,7 +278,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             PhotonNetwork.ConnectUsingSettings();
     }
 
-    // ───────────── Salas ─────────────
     public override void OnRoomListUpdate(List<RoomInfo> roomList)
     {
         foreach (var info in roomList)
@@ -282,14 +299,13 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         Debug.LogError($"[PhotonManager] No se pudo unir a la sala: {message}");
 
-        // El rejoin falló (por ejemplo, la sala ya venció): no hay vuelta, al menú.
+
         if (isRejoining)
         {
             GiveUpAndReturnToMenu();
             return;
         }
 
-        // Falló el rejoin desde el menú: el menú prueba entrar como jugador nuevo.
         if (!string.IsNullOrEmpty(menuRejoinRoom))
         {
             string room = menuRejoinRoom;
@@ -310,12 +326,9 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         wasInRoom = true;
         menuRejoinRoom = null;
 
-        // Guardado local: nickname + última sala (JSON cifrado con XOR).
-        // Se actualizan solo esos dos campos para no borrar el userId guardado.
         SaveService.SaveNickname(PhotonNetwork.NickName);
         SaveService.SaveLastRoom(PhotonNetwork.CurrentRoom.Name);
 
-        // Volví después de una caída: no recargo escena ni reinicio nada.
         if (isRejoining)
         {
             isRejoining = false;
@@ -327,7 +340,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         Debug.Log($"[PhotonManager] Unido a '{PhotonNetwork.CurrentRoom.Name}' ({PhotonNetwork.CurrentRoom.PlayerCount}/{MAX_PLAYERS})");
         OnRoomJoined?.Invoke();
 
-        // El Master lleva a todos a la escena de juego (el resto se sincroniza solo).
         if (PhotonNetwork.IsMasterClient && SceneManager.GetActiveScene().name != gameSceneName)
             PhotonNetwork.LoadLevel(gameSceneName);
     }
@@ -341,7 +353,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         GoToMenu();
     }
 
-    // ───────────── Compañero ─────────────
     public override void OnPlayerEnteredRoom(Player newPlayer)
     {
         if (inactiveActors.Remove(newPlayer.ActorNumber))
@@ -352,7 +363,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnPlayerLeftRoom(Player otherPlayer)
     {
-        // Con PlayerTtl Photon avisa dos veces: al caerse (IsInactive) y cuando vence el tiempo.
         if (otherPlayer.IsInactive)
         {
             inactiveActors.Add(otherPlayer.ActorNumber);
@@ -370,7 +380,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         Debug.Log($"[PhotonManager] Nuevo Master: {newMasterClient.NickName}");
     }
 
-    // ───────────── Util ─────────────
     private void GoToMenu()
     {
         if (SceneManager.GetActiveScene().name != menuSceneName)
