@@ -226,6 +226,7 @@ GameObject:
   - component: {fileID: 8256808278395266800}
   - component: {fileID: -2043290112794136714}
   - component: {fileID: 8330399228816079337}
+  - component: {fileID: 7279080322843311841}
   m_Layer: 0
   m_Name: Player 1
   m_TagString: Untagged
@@ -773,6 +774,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerPositionSync
   sendInterval: 1
+--- !u!114 &7279080322843311841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5039172751302111252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51759143fc275e14fa53c3ba92319723, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
 --- !u!1 &5092952740667968340
 GameObject:
   m_ObjectHideFlags: 0
