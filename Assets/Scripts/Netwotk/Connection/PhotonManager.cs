@@ -1,7 +1,9 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Photon.Pun;
 using Photon.Realtime;
+using Photon.Voice.PUN;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
@@ -31,6 +33,10 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     [SerializeField] private int playerTtlMs = 15000; // tiempo que se reserva el lugar de un jugador caído
     [SerializeField] private float recoverDelay = 2f;
 
+    [Header("Voz")]
+    [Tooltip("Máximo de segundos que se espera a que el cliente de voz salga de su sala antes de crear/unirse a otra")]
+    [SerializeField] private float voiceLeaveTimeout = 4f;
+
     private const byte MAX_PLAYERS = 2;
     private const string PASSWORD_KEY = "pwd";
     private const string HAS_PASSWORD_KEY = "hasPwd";
@@ -41,6 +47,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     private bool wasInRoom;
     private bool isRejoining;
     private string menuRejoinRoom; // sala que se intenta recuperar desde el menú
+    private Coroutine voiceWait;
 
     public IReadOnlyDictionary<string, RoomInfo> CachedRoomList => cachedRoomList;
     public bool IsReady => PhotonNetwork.IsConnectedAndReady;
@@ -109,7 +116,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             CustomRoomPropertiesForLobby = new[] { PASSWORD_KEY, HAS_PASSWORD_KEY }
         };
 
-        PhotonNetwork.CreateRoom(roomName, options);
+        // Esperamos a que Voice haya salido de su sala anterior para no chocar con el mismo UserId
+        RunWhenVoiceIdle(() => PhotonNetwork.CreateRoom(roomName, options));
     }
 
     public void JoinRoom(string roomName, string enteredPassword)
@@ -130,7 +138,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             }
         }
 
-        PhotonNetwork.JoinRoom(roomName);
+        RunWhenVoiceIdle(() => PhotonNetwork.JoinRoom(roomName));
     }
 
     // Botón "Volver a <sala>": primero intenta recuperar el lugar reservado (mismo UserId).
@@ -143,7 +151,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         }
 
         menuRejoinRoom = roomName;
-        PhotonNetwork.RejoinRoom(roomName);
+        RunWhenVoiceIdle(() => PhotonNetwork.RejoinRoom(roomName));
     }
 
     public bool RoomHasPassword(RoomInfo info)
@@ -163,6 +171,35 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
         PhotonNetwork.LeaveRoom(becomeInactive: false);
     }
+
+    // ───────────── Voz ─────────────
+    // Ejecuta la acción cuando el cliente de voz ya no está dentro de una sala (o vence el timeout).
+    private void RunWhenVoiceIdle(Action action)
+    {
+        if (voiceWait != null) StopCoroutine(voiceWait);
+        voiceWait = StartCoroutine(WaitForVoiceIdle(action));
+    }
+
+    private IEnumerator WaitForVoiceIdle(Action action)
+    {
+        var voice = PunVoiceClient.Instance;
+        var client = voice != null ? voice.Client : null;
+
+        float timeout = voiceLeaveTimeout;
+        while (client != null && VoiceBusy(client) && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        voiceWait = null;
+
+        // Si en el medio se perdió la conexión, no mandamos la orden
+        if (PhotonNetwork.IsConnectedAndReady) action();
+    }
+
+    private static bool VoiceBusy(LoadBalancingClient c) =>
+        c.InRoom || c.State == ClientState.Joining || c.State == ClientState.Leaving;
 
     // ───────────── Conexión y lobby de Photon ─────────────
     public override void OnConnectedToMaster()

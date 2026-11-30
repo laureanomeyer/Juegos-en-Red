@@ -126,7 +126,6 @@ public class PlayerSpawner : MonoBehaviour
         }
 
         string layerName = GetLayerName();
-        Debug.Log($"[Spawner] Instanciando '{playerPrefab.name}' (Actor {PhotonNetwork.LocalPlayer.ActorNumber}) en {position} con capa '{layerName}'");
         PhotonNetwork.Instantiate(playerPrefab.name, position, rotation, 0, new object[] { layerName });
     }
 }
