@@ -40,6 +40,7 @@ public class RoomFlowController : MonoBehaviour
         PhotonManager.Instance.OnRoomJoined += HideAll;
         PhotonManager.Instance.OnConnectionLost += HandleConnectionLost;
         PhotonManager.Instance.OnRoomListUpdated += joinRoomPanel.Refresh;
+        PhotonManager.Instance.OnRejoinFailed += HandleRejoinFailed;
 
         joinRoomPanel.Refresh(PhotonManager.Instance.CachedRoomList);
     }
@@ -53,6 +54,7 @@ public class RoomFlowController : MonoBehaviour
         PhotonManager.Instance.OnRoomJoined -= HideAll;
         PhotonManager.Instance.OnConnectionLost -= HandleConnectionLost;
         PhotonManager.Instance.OnRoomListUpdated -= joinRoomPanel.Refresh;
+        PhotonManager.Instance.OnRejoinFailed -= HandleRejoinFailed;
     }
 
     private void ShowMainMenu()
@@ -121,6 +123,14 @@ public class RoomFlowController : MonoBehaviour
         string room = mainMenuPanel.LastRoom;
         if (string.IsNullOrEmpty(room)) return;
 
+        // Primero intenta recuperar el lugar reservado; si no había, sigue en HandleRejoinFailed.
+        mainMenuPanel.SetStatus("Volviendo a la sala...");
+        PhotonManager.Instance.RejoinOrJoin(room);
+    }
+
+    // No había lugar reservado: entra como jugador nuevo (si la sala tiene contraseña, se la pide).
+    private void HandleRejoinFailed(string room)
+    {
         bool hasPassword = PhotonManager.Instance.CachedRoomList.TryGetValue(room, out var info)
                            && PhotonManager.Instance.RoomHasPassword(info);
 
@@ -131,7 +141,6 @@ public class RoomFlowController : MonoBehaviour
             return;
         }
 
-        mainMenuPanel.SetStatus("Volviendo a la sala...");
         PhotonManager.Instance.JoinRoom(room, "");
     }
 

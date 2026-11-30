@@ -225,6 +225,7 @@ GameObject:
   - component: {fileID: -8661368533178557826}
   - component: {fileID: 8256808278395266800}
   - component: {fileID: -2043290112794136714}
+  - component: {fileID: 8330399228816079337}
   m_Layer: 0
   m_Name: Player 1
   m_TagString: Untagged
@@ -378,8 +379,6 @@ MonoBehaviour:
   sprintAction: {fileID: 571864349978436436, guid: f7165c347d7a4224a94dc41fb68ed23d, type: 3}
   interactor: {fileID: 8699928392366776731}
   hands: {fileID: 5293722730529578278}
-  walkSpeed: 4
-  sprintSpeed: 7
   acceleration: 12
   airControl: 0.4
   jumpHeight: 1.2
@@ -761,6 +760,20 @@ MonoBehaviour:
   agcLimiter: 1
   vadLikelihood: 3
   reverseStreamDelayMs: 120
+--- !u!114 &8330399228816079337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5039172751302111252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 498726b03befc8f44b6630695f699ed4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerPositionSync
+  sendInterval: 1
+  minDistance: 0.1
 --- !u!1 &5092952740667968340
 GameObject:
   m_ObjectHideFlags: 0

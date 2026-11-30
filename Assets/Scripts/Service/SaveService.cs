@@ -8,6 +8,7 @@ public class SaveData
 {
     public string nickname = "";
     public string lastRoom = "";
+    public string userId = "";
 }
 
 // Guardado local: JSON cifrado con XOR, en Application.persistentDataPath.
@@ -60,6 +61,17 @@ public static class SaveService
         SaveData data = Load();
         data.lastRoom = roomName;
         Save(data);
+    }
+
+    public static string GetOrCreateUserId()
+    {
+        SaveData data = Load();
+        if (string.IsNullOrEmpty(data.userId))
+        {
+            data.userId = Guid.NewGuid().ToString();
+            Save(data);
+        }
+        return data.userId;
     }
 
     // XOR simétrico
