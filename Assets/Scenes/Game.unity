@@ -18529,16 +18529,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7811254430803059262, guid: 5c893fed715d382498980a57f0955ac2, type: 3}
       propertyPath: doors.Array.size
-      value: 3
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 7811254430803059262, guid: 5c893fed715d382498980a57f0955ac2, type: 3}
       propertyPath: 'doors.Array.data[0]'
       value: 
-      objectReference: {fileID: 1209138063}
+      objectReference: {fileID: 9194415650033315884}
     - target: {fileID: 7811254430803059262, guid: 5c893fed715d382498980a57f0955ac2, type: 3}
       propertyPath: 'doors.Array.data[1]'
       value: 
-      objectReference: {fileID: 9194415650033315884}
+      objectReference: {fileID: 5419221420549418451}
     - target: {fileID: 7811254430803059262, guid: 5c893fed715d382498980a57f0955ac2, type: 3}
       propertyPath: 'doors.Array.data[2]'
       value: 
