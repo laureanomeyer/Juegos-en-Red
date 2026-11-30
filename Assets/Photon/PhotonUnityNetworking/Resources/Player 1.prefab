@@ -773,7 +773,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerPositionSync
   sendInterval: 1
-  minDistance: 0.1
 --- !u!1 &5092952740667968340
 GameObject:
   m_ObjectHideFlags: 0
@@ -1293,7 +1292,7 @@ MonoBehaviour:
     SynchronizeType: 1
     Name: isJumping
   - Type: 1
-    SynchronizeType: 2
+    SynchronizeType: 1
     Name: speed
   m_SynchronizeLayers:
   - SynchronizeType: 0
