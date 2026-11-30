@@ -252,6 +252,13 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         wasInRoom = true;
 
+        // Guardado local: nickname + última sala (JSON cifrado con XOR).
+        SaveService.Save(new SaveData
+        {
+            nickname = PhotonNetwork.NickName,
+            lastRoom = PhotonNetwork.CurrentRoom.Name
+        });
+
         // Volví después de una caída: no recargo escena ni reinicio nada.
         if (isRejoining)
         {

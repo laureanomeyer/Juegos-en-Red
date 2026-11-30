@@ -224,6 +224,7 @@ GameObject:
   - component: {fileID: 3044739020431312503}
   - component: {fileID: -8661368533178557826}
   - component: {fileID: 8256808278395266800}
+  - component: {fileID: -2043290112794136714}
   m_Layer: 0
   m_Name: Player 1
   m_TagString: Untagged
@@ -470,7 +471,7 @@ CharacterController:
   m_Enabled: 1
   serializedVersion: 3
   m_Height: 2.66
-  m_Radius: 0.78
+  m_Radius: 0.24
   m_SlopeLimit: 45
   m_StepOffset: 0.3
   m_SkinWidth: 0.08
@@ -736,6 +737,30 @@ MonoBehaviour:
   radio: {fileID: -8661368533178557826}
   firstPersonRadio: {fileID: 6993333395114456945}
   worldRadio: {fileID: 3770288568269226785}
+--- !u!114 &-2043290112794136714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5039172751302111252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ddec46cf6a4c4addbf21b6be8442124, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonVoice::Photon.Voice.Unity.WebRtcAudioDsp
+  aec: 1
+  aecHighPass: 1
+  agc: 1
+  agcCompressionGain: 50
+  agcTargetLevel: 1
+  vad: 1
+  highPass: 0
+  noiseSuppression: 1
+  noiseSuppressionLevel: 1
+  agcLimiter: 1
+  vadLikelihood: 3
+  reverseStreamDelayMs: 120
 --- !u!1 &5092952740667968340
 GameObject:
   m_ObjectHideFlags: 0
