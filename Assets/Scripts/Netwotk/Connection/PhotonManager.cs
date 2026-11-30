@@ -21,7 +21,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public event Action OnReconnecting;
     public event Action OnReconnected;
     public event Action OnConnectionLost;
-    public event Action<string> OnRejoinFailed;
+    public event Action<string> OnRejoinFailed;    // no había lugar reservado en esa sala
 
     [Header("Escenas")]
     [SerializeField] private string menuSceneName = "Menu";

@@ -23,6 +23,12 @@ public class PlayerPositionSync : MonoBehaviourPun
     {
         if (!photonView.IsMine || !PhotonNetwork.InRoom) return;
 
+        // TEST paso 3 (borrar después): con P imprime la posición guardada de cada jugador
+        if (UnityEngine.InputSystem.Keyboard.current.pKey.wasPressedThisFrame)
+            foreach (var p in PhotonNetwork.PlayerList)
+                if (TryGetSavedPose(p, out var pos, out var rot))
+                    Debug.Log($"[PosSync] {p.NickName}: {pos} rotY {rot.eulerAngles.y:0}");
+
         timer += Time.deltaTime;
         if (timer < sendInterval) return;
         timer = 0f;
