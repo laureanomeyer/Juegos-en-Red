@@ -82,6 +82,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
         PhotonNetwork.AutomaticallySyncScene = true;
         PhotonNetwork.AuthValues = new AuthenticationValues(SaveService.GetOrCreateUserId());
+        PhotonNetwork.NetworkingClient.LoadBalancingPeer.DisconnectTimeout = 20000;
         PhotonNetwork.ConnectUsingSettings();
     }
 
