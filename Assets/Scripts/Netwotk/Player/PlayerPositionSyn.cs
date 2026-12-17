@@ -16,6 +16,15 @@ public class PlayerPositionSync : MonoBehaviourPun
     private Vector3 lastSentPosition;
     private float timer;
 
+    // Última pose del jugador local, guardada EN MEMORIA cada frame.
+    // Las Custom Properties se mandan cada 1 s, así que al caerse pueden tener hasta 1 s de atraso
+    // (y mientras no hay red no se pueden mandar). Esta copia local es exacta al momento del corte
+    // y sobrevive aunque Photon destruya el Player, porque es estática.
+    private static bool hasLocalPose;
+    private static Vector3 localPosition;
+    private static Quaternion localRotation;
+    private static string localPoseRoom;
+
     private void Start()
     {
         lastSentPosition = transform.position;
@@ -23,7 +32,18 @@ public class PlayerPositionSync : MonoBehaviourPun
 
     private void Update()
     {
-        if (!photonView.IsMine || !PhotonNetwork.InRoom) return;
+        if (!photonView.IsMine) return;
+
+        // Solo se actualiza mientras hay conexión: así queda la pose del momento exacto del corte.
+        if (PhotonNetwork.InRoom)
+        {
+            hasLocalPose = true;
+            localPosition = transform.position;
+            localRotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+            localPoseRoom = PhotonNetwork.CurrentRoom.Name;
+        }
+
+        if (!PhotonNetwork.InRoom) return;
 
         timer += Time.deltaTime;
         if (timer < sendInterval) return;
@@ -60,8 +80,33 @@ public class PlayerPositionSync : MonoBehaviourPun
         return true;
     }
 
+    /// <summary>
+    /// Pose local guardada al momento del corte. Se usa solo al reconectar.
+    /// Se consume: después de leerla se borra, para que no se use en un spawn normal.
+    /// </summary>
+    public static bool TryTakeLocalPose(out Vector3 position, out Quaternion rotation)
+    {
+        position = localPosition;
+        rotation = localRotation;
+
+        bool valid = hasLocalPose
+                     && PhotonNetwork.InRoom
+                     && localPoseRoom == PhotonNetwork.CurrentRoom.Name;
+
+        hasLocalPose = false;
+        return valid;
+    }
+
+    private static void ClearLocalCache()
+    {
+        hasLocalPose = false;
+        localPoseRoom = null;
+    }
+
     public static void ForgetPose()
     {
+        ClearLocalCache();
+
         if (PhotonNetwork.InRoom)
             PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable
             {
@@ -77,6 +122,7 @@ public class PlayerPositionSync : MonoBehaviourPun
 
     public static void ClearLocalPose()
     {
+        ClearLocalCache();
         PhotonNetwork.LocalPlayer.CustomProperties.Remove(POS_KEY);
         PhotonNetwork.LocalPlayer.CustomProperties.Remove(ROT_KEY);
         PhotonNetwork.LocalPlayer.CustomProperties.Remove(ROOM_KEY);

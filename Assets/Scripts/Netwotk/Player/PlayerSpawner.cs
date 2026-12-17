@@ -49,17 +49,27 @@ public class PlayerSpawner : MonoBehaviour
             yield break;
         }
 
-        yield return SpawnOrRecoverLocalPlayer();
+        yield return SpawnOrRecoverLocalPlayer(false);
     }
 
-    private void HandleReconnected() => StartCoroutine(SpawnOrRecoverLocalPlayer());
+    private void HandleReconnected() => StartCoroutine(SpawnOrRecoverLocalPlayer(true));
 
-    private IEnumerator SpawnOrRecoverLocalPlayer()
+    private IEnumerator SpawnOrRecoverLocalPlayer(bool fromReconnect)
     {
         if (isSpawning) yield break;
         isSpawning = true;
 
-        bool wasHere = PlayerPositionSync.TryGetSavedPose(PhotonNetwork.LocalPlayer, out Vector3 savedPos, out Quaternion savedRot);
+        // Al reconectar se usa primero la pose local (exacta al momento del corte).
+        // Si no hay (por ejemplo, se cerró el juego y se volvió desde el menú), se usa la que
+        // quedó en las Custom Properties del jugador, como antes.
+        Vector3 savedPos = Vector3.zero;
+        Quaternion savedRot = Quaternion.identity;
+
+        bool wasHere = fromReconnect
+            && PlayerPositionSync.TryTakeLocalPose(out savedPos, out savedRot);
+
+        if (!wasHere)
+            wasHere = PlayerPositionSync.TryGetSavedPose(PhotonNetwork.LocalPlayer, out savedPos, out savedRot);
 
         PlayerPositionSync existing = FindLocalPlayer();
 

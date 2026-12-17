@@ -7,6 +7,7 @@ public class ConsoleInteractable : MonoBehaviour, IInteractable
     [SerializeField] string prompt = "Usar consola [E]";
 
     Interactor _user;
+    bool _inUse;   // true mientras la consola está abierta (aunque el Interactor se destruya)
     UseLock _lock;
 
     public string Prompt => prompt;
@@ -29,6 +30,7 @@ public class ConsoleInteractable : MonoBehaviour, IInteractable
     public void Interact(Interactor who)
     {
         _user = who;
+        _inUse = true;
         uiPanel.SetActive(true);
         who.LockInput(true);
         who.InteractWhileLocked += Close;
@@ -44,12 +46,24 @@ public class ConsoleInteractable : MonoBehaviour, IInteractable
         _user.InteractWhileLocked -= Close;
         _user.LockInput(false);
         _user = null;
+        _inUse = false;
 
         if (_lock != null) _lock.NotifyUseEnded();
     }
 
     void Update()
     {
+        // Si el jugador se cae con la consola abierta, Photon destruye su Player (y su Interactor).
+        // _user pasa a ser null y Close() ya no puede cerrar nada: el panel quedaría abierto.
+        // Acá lo detectamos y la cerramos a mano.
+        if (_inUse && _user == null)
+        {
+            _inUse = false;
+            uiPanel.SetActive(false);
+            if (_lock != null) _lock.NotifyUseEnded();
+            return;
+        }
+
         if (_user != null && Keyboard.current.escapeKey.wasPressedThisFrame) Close();
     }
 }

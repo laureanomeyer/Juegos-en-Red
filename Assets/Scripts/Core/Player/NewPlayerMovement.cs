@@ -11,14 +11,16 @@ public class NewPlayerMovement : MonoBehaviour
     [SerializeField] InputActionReference sprintAction;
 
     [Header("Referencias")]
-    [SerializeField] Interactor interactor;   
-    [SerializeField] HandsHolder hands;       
+    [SerializeField] Interactor interactor;
+    [SerializeField] HandsHolder hands;
 
     [Header("Velocidad")]
-    private float walkSpeed;
-    private float sprintSpeed;
+    private const float DEFAULT_WALK_SPEED = 4f;
+    private const float DEFAULT_SPRINT_SPEED = 7f;
+    private float walkSpeed = DEFAULT_WALK_SPEED;
+    private float sprintSpeed = DEFAULT_SPRINT_SPEED;
     [SerializeField] float acceleration = 12f;
-    [SerializeField] float airControl = 0.4f;      
+    [SerializeField] float airControl = 0.4f;
 
     [Header("Salto y gravedad")]
     [SerializeField] float jumpHeight = 1.2f;
@@ -41,7 +43,20 @@ public class NewPlayerMovement : MonoBehaviour
     void Awake()
     {
         _cc = GetComponent<CharacterController>();
+
+        // Al reconectarse, Photon vuelve a crear el Player: este Awake corre DESPUÉS de que
+        // Remote Config ya terminó de descargar, así que FetchCompleted no vuelve a llegar.
+        // Por eso leemos la config que ya está en memoria ahora mismo, y además nos suscribimos
+        // por si la descarga todavía no terminó (primer spawn).
+        LeerVelocidad();
         RemoteConfigService.Instance.FetchCompleted += AplicarVelocidad;
+    }
+
+    void OnDestroy()
+    {
+        // Sin esto, el Player destruido al caerse queda suscripto y la próxima descarga
+        // de Remote Config intenta usar un objeto que ya no existe.
+        RemoteConfigService.Instance.FetchCompleted -= AplicarVelocidad;
     }
 
     void OnEnable()
@@ -100,9 +115,14 @@ public class NewPlayerMovement : MonoBehaviour
         _horizontalVel = Vector3.zero;
         _verticalVel = 0f;
     }
-    void AplicarVelocidad(ConfigResponse response)
+    void AplicarVelocidad(ConfigResponse response) => LeerVelocidad();
+
+    void LeerVelocidad()
     {
-        walkSpeed = RemoteConfigService.Instance.appConfig.GetFloat("General_Speed", 4f);
-        sprintSpeed = RemoteConfigService.Instance.appConfig.GetFloat("Sprint_Speed", 7f);
+        var config = RemoteConfigService.Instance.appConfig;
+        if (config == null) return; // todavía no hay config: quedan los valores por defecto
+
+        walkSpeed = config.GetFloat("General_Speed", DEFAULT_WALK_SPEED);
+        sprintSpeed = config.GetFloat("Sprint_Speed", DEFAULT_SPRINT_SPEED);
     }
 }
