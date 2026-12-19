@@ -124,6 +124,20 @@ MonoBehaviour:
     m_Localized: Salir
     m_Metadata:
       m_Items: []
+  - m_Id: 331250691014656
+    m_Localized: 'Opciones
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 336230613319680
+    m_Localized: Atras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 336316227452928
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

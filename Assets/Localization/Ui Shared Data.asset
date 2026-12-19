@@ -119,6 +119,18 @@ MonoBehaviour:
     m_Key: PausePanelQuit
     m_Metadata:
       m_Items: []
+  - m_Id: 331250691014656
+    m_Key: OptionsPanel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 336230613319680
+    m_Key: GoBackOptionsPanel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 336316227452928
+    m_Key: LenguageOptionsPanel
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
