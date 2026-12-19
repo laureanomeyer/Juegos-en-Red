@@ -1,0 +1,112 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Ui Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Ui
+  m_TableCollectionNameGuidString: 99a7660c96c0da14a9245aa415cdbd98
+  m_Entries:
+  - m_Id: 219400118272
+    m_Key: Ttile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 305081360384
+    m_Key: AddNameButton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426284163072
+    m_Key: CreateLobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 527257837568
+    m_Key: JoinLobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 601534767104
+    m_Key: Reconnect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 915046408192
+    m_Key: LobbyName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1003219066880
+    m_Key: Password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1123150995456
+    m_Key: Create
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1184819847168
+    m_Key: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1264016695296
+    m_Key: AvailableRooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1377246126080
+    m_Key: Join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3969716068352
+    m_Key: PasswordInput
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8262397468672
+    m_Key: nicknameRequired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8401010827264
+    m_Key: roomNameRequired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8498171879424
+    m_Key: roomCreating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8592480804864
+    m_Key: roomSearching
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8708713357312
+    m_Key: roomRejoining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9893621014528
+    m_Key: connectionLost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10502948528128
+    m_Key: menuLastRoom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10724315504640
+    m_Key: roomStateInProgress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12041096273920
+    m_Key: roomStateFull
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 4629262141885776157
+  references:
+    version: 2
+    RefIds:
+    - rid: 4629262141885776157
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797637738709

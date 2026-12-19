@@ -94,11 +94,11 @@ public class RoomFlowController : MonoBehaviour
     {
         if (string.IsNullOrWhiteSpace(roomName))
         {
-            createRoomPanel.SetStatus("Poné un nombre de sala");
+            createRoomPanel.SetStatus(Loc.Get(LocKeys.RoomNameRequired));
             return;
         }
 
-        createRoomPanel.SetStatus("Creando sala...");
+        createRoomPanel.SetStatus(Loc.Get(LocKeys.RoomCreating));
         PhotonManager.Instance.CreateRoom(roomName.Trim(), password);
     }
 
@@ -112,7 +112,7 @@ public class RoomFlowController : MonoBehaviour
     {
         if (string.IsNullOrEmpty(pendingRoomName)) return;
 
-        joinPopupPanel.SetStatus("Buscando sala...");
+        joinPopupPanel.SetStatus(Loc.Get(LocKeys.RoomSearching));
         PhotonManager.Instance.JoinRoom(pendingRoomName, password);
     }
 
@@ -123,7 +123,7 @@ public class RoomFlowController : MonoBehaviour
         string room = mainMenuPanel.LastRoom;
         if (string.IsNullOrEmpty(room)) return;
 
-        mainMenuPanel.SetStatus("Volviendo a la sala...");
+        mainMenuPanel.SetStatus(Loc.Get(LocKeys.RoomRejoining));
         PhotonManager.Instance.RejoinOrJoin(room);
     }
 
@@ -148,7 +148,7 @@ public class RoomFlowController : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(nick))
         {
-            mainMenuPanel.SetStatus("Poné un nickname");
+            mainMenuPanel.SetStatus(Loc.Get(LocKeys.NicknameRequired));
             return false;
         }
 
@@ -159,14 +159,16 @@ public class RoomFlowController : MonoBehaviour
 
     private void HandleFailure(string message)
     {
-        if (joinPopupPanel.gameObject.activeSelf) joinPopupPanel.SetStatus(message);
-        else if (createRoomPanel.gameObject.activeSelf) createRoomPanel.SetStatus(message);
-        else mainMenuPanel.SetStatus(message);
+        string text = Loc.GetOrRaw(message);
+
+        if (joinPopupPanel.gameObject.activeSelf) joinPopupPanel.SetStatus(text);
+        else if (createRoomPanel.gameObject.activeSelf) createRoomPanel.SetStatus(text);
+        else mainMenuPanel.SetStatus(text);
     }
 
     private void HandleConnectionLost()
     {
         ShowMainMenu();
-        mainMenuPanel.SetStatus("Se perdió la conexión con el servidor");
+        mainMenuPanel.SetStatus(Loc.Get(LocKeys.ConnectionLost));
     }
 }
