@@ -24,7 +24,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public event Action OnReconnected;
     public event Action OnConnectionLost;
     public event Action<string> OnRejoinFailed;
-    /// <summary>Intento actual, máximo de intentos y segundos que quedan antes de perder el lugar.</summary>
+
     public event Action<int, int, float> OnReconnectAttempt;
 
     [Header("Escenas")]
@@ -40,13 +40,13 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     private const byte MAX_PLAYERS = 2;
 
-    // Reconexión seamless
-    private const int PLAYER_TTL_MS = 30000;          // cuánto nos guarda el servidor el lugar al caernos
-    private const int DISCONNECT_TIMEOUT_MS = 10000;  // sin respuesta del servidor durante esto = caída (10 s, el default de Photon)
+
+    private const int PLAYER_TTL_MS = 30000;         
+    private const int DISCONNECT_TIMEOUT_MS = 10000; 
     private const int MAX_RECONNECT_ATTEMPTS = 6;
-    private const float FIRST_RETRY_DELAY = 1f;       // se duplica en cada intento (backoff exponencial)
+    private const float FIRST_RETRY_DELAY = 1f;     
     private const float MAX_RETRY_DELAY = 5f;
-    private const float ATTEMPT_TIMEOUT = 8f;         // máximo que se espera la respuesta de un intento
+    private const float ATTEMPT_TIMEOUT = 8f;         
     private const string PASSWORD_KEY = "pwd";
     private const string HAS_PASSWORD_KEY = "hasPwd";
     private const string NOT_READY_MSG = "Todavía conectando al servidor, esperá un segundo e intentá de nuevo";
@@ -59,20 +59,19 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     private Coroutine voiceWait;
     private Coroutine leaveRoutine;
 
-    // Estado de la reconexión
+
     private Coroutine reconnectRoutine;
-    private string rejoinRoomName;          // sala a la que hay que volver
-    private float rejoinDeadline;           // Time.unscaledTime en el que vence el PlayerTTL
-    private bool attemptFinished;           // el intento actual terminó (bien o mal)
-    private bool rejoinTargetGone;          // la sala o nuestro lugar ya no existen: no tiene sentido reintentar
+    private string rejoinRoomName;     
+    private float rejoinDeadline;         
+    private bool attemptFinished;          
+    private bool rejoinTargetGone;       
     private bool rejoinWhenOnMaster;
-    private bool leavingOnPurpose;          // true solo cuando el jugador eligió salir (menú de pausa)        // el intento actual entró por ConnectUsingSettings: hay que pedir RejoinRoom al llegar al Master
+    private bool leavingOnPurpose;          
 
     public bool IsReconnecting => isRejoining;
 
     public IReadOnlyDictionary<string, RoomInfo> CachedRoomList => cachedRoomList;
-    // IsConnectedAndReady también da true en el NameServer (antes de llegar al Master),
-    // y ahí Photon no deja crear/unirse a salas. Por eso pedimos además estar en el Master.
+
     public bool IsReady => PhotonNetwork.IsConnectedAndReady && PhotonNetwork.Server == ServerConnection.MasterServer;
     public bool IsInRoom => PhotonNetwork.InRoom;
     public bool IsMaster => PhotonNetwork.IsMasterClient;
@@ -105,20 +104,13 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         PhotonNetwork.AutomaticallySyncScene = true;
         PhotonNetwork.AuthValues = new AuthenticationValues(GetUserId());
         PhotonNetwork.NetworkingClient.LoadBalancingPeer.DisconnectTimeout = DISCONNECT_TIMEOUT_MS;
-        // Si la app pasa a segundo plano (alt-tab, mobile) se siguen mandando ACKs un rato,
-        // así una minimización corta no cuenta como caída.
+ 
         PhotonNetwork.KeepAliveInBackground = 60f;
+        PlayerPose.Register();
         PhotonNetwork.ConnectUsingSettings();
     }
 
-    /// <summary>
-    /// El UserId identifica al jugador para Photon y es lo que permite el rejoin.
-    /// El guardado vive en Application.persistentDataPath, que es la MISMA carpeta para el Editor
-    /// y para la Build en una misma PC. Sin esto, los dos clientes tendrían el mismo UserId y
-    /// Photon rechaza al segundo ("UserId already joined the specified game").
-    /// En el Editor se le agrega un sufijo: sigue siendo estable entre sesiones (el rejoin funciona)
-    /// pero distinto al de la Build.
-    /// </summary>
+
     private static string GetUserId()
     {
         string id = SaveService.GetOrCreateUserId();
@@ -282,11 +274,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (isRejoining)
         {
-            // Camino alternativo: ReconnectAndRejoin no se pudo usar y nos reconectamos
-            // "de cero" al Master Server. Desde acá pedimos volver a la sala con RejoinRoom,
-            // que recupera el mismo ActorNumber y las propiedades del jugador (soft disconnect).
-            // Si llegamos al Master porque falló un RejoinRoom, no reintentamos acá: lo hace
-            // el bucle respetando el backoff.
+
             if (rejoinWhenOnMaster)
             {
                 rejoinWhenOnMaster = false;
@@ -326,10 +314,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         GiveUpAndReturnToMenu();
     }
 
-    /// <summary>
-    /// Caídas de red "transitorias": vale la pena intentar volver.
-    /// No se reintenta si nos echaron, si falla la autenticación o si el servidor está lleno.
-    /// </summary>
+
     private static bool IsRecoverable(DisconnectCause cause)
     {
         switch (cause)
@@ -350,9 +335,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         isRejoining = true;
         rejoinTargetGone = false;
         rejoinWhenOnMaster = false;
-        // El servidor nos guarda el lugar PlayerTTL ms desde que ÉL detecta la caída.
-        // Usamos ese mismo tiempo como presupuesto aproximado de los reintentos; si el lugar
-        // vence antes, el servidor responde JoinFailedWithRejoinerNotFound y cortamos igual.
+
+
         rejoinDeadline = Time.unscaledTime + PLAYER_TTL_MS / 1000f;
 
         Debug.Log($"[PhotonManager] Conexión perdida ({cause}). Intentando volver a '{rejoinRoomName}'...");
@@ -362,13 +346,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         reconnectRoutine = StartCoroutine(ReconnectLoop());
     }
 
-    /// <summary>
-    /// Bucle de reconexión con backoff exponencial (1s, 2s, 4s... hasta MAX_RETRY_DELAY).
-    /// Cada intento usa ReconnectAndRejoin (rápido, reutiliza el token de la sesión) y,
-    /// si no se puede, se reconecta al Master y hace RejoinRoom (ver OnConnectedToMaster).
-    /// El intento termina cuando entramos a la sala (OnJoinedRoom), falla (OnDisconnected /
-    /// OnJoinRoomFailed) o vence ATTEMPT_TIMEOUT.
-    /// </summary>
+
     private IEnumerator ReconnectLoop()
     {
         float delay = FIRST_RETRY_DELAY;
@@ -391,10 +369,10 @@ public class PhotonManager : MonoBehaviourPunCallbacks
                 yield return null;
             }
 
-            if (!isRejoining) yield break;              // OnJoinedRoom: volvimos
-            if (rejoinTargetGone) break;                 // la sala o nuestro lugar ya no existen
+            if (!isRejoining) yield break;             
+            if (rejoinTargetGone) break;                
 
-            // Si el intento quedó colgado, lo cortamos para que el próximo arranque limpio.
+
             if (!attemptFinished && PhotonNetwork.NetworkClientState != ClientState.Disconnected)
             {
                 PhotonNetwork.Disconnect();
@@ -422,17 +400,17 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         var state = PhotonNetwork.NetworkClientState;
 
-        // Seguimos conectados al Master (p. ej. falló un RejoinRoom): reintentamos el rejoin directo.
+
         if (state == ClientState.ConnectedToMasterServer)
             return PhotonNetwork.RejoinRoom(rejoinRoomName);
 
         if (state != ClientState.Disconnected && state != ClientState.PeerCreated)
-            return true; // ya hay un intento en curso, lo dejamos terminar
+            return true; 
 
-        // Camino rápido: vuelve directo al Game Server de la sala con el token guardado.
+
         if (PhotonNetwork.ReconnectAndRejoin()) return true;
 
-        // Camino alternativo: conexión nueva al Master; OnConnectedToMaster hace el RejoinRoom.
+
         rejoinWhenOnMaster = true;
         return PhotonNetwork.ConnectUsingSettings();
     }
@@ -511,20 +489,17 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         OnJoinFailed?.Invoke(friendly);
     }
 
-    /// <summary>
-    /// Decide si un RejoinRoom fallido merece otro intento.
-    /// </summary>
+
     private void HandleRejoinFailed(short returnCode)
     {
         switch (returnCode)
         {
-            // El servidor todavía no se dio cuenta de que nos caímos y nos ve "activos".
-            // Pasa seguido cuando la caída fue corta: se reintenta en unos segundos.
+
             case ErrorCode.JoinFailedFoundActiveJoiner:
                 Debug.Log("[PhotonManager] El servidor todavía nos ve conectados, reintento en breve");
                 break;
 
-            // La sala se cerró o venció el PlayerTTL y perdimos el lugar: no hay a dónde volver.
+
             case ErrorCode.GameDoesNotExist:
             case ErrorCode.JoinFailedWithRejoinerNotFound:
                 rejoinTargetGone = true;
@@ -539,7 +514,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         wasInRoom = true;
         menuRejoinRoom = null;
         leavingOnPurpose = false;
-        rejoinRoomName = PhotonNetwork.CurrentRoom.Name; // se guarda ahora porque al caerse CurrentRoom queda en null
+        rejoinRoomName = PhotonNetwork.CurrentRoom.Name;
 
         SaveService.SaveNickname(PhotonNetwork.NickName);
         SaveService.SaveLastRoom(PhotonNetwork.CurrentRoom.Name);
@@ -568,9 +543,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnLeftRoom()
     {
-        // Photon también llama a OnLeftRoom cuando se CAE la conexión estando en una sala
-        // (justo antes de OnDisconnected). Si no salimos a propósito, no hacemos nada acá:
-        // OnDisconnected decide si se reconecta o si vuelve al menú.
+
         if (isRejoining || !leavingOnPurpose) return;
 
         leavingOnPurpose = false;
@@ -621,9 +594,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
         PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable
         {
-            { PlayerPositionSync.POS_KEY, null },
-            { PlayerPositionSync.ROT_KEY, null },
-            { PlayerPositionSync.ROOM_KEY, null }
+            { PlayerPositionSync.POSE_KEY, null }
         });
         PlayerPositionSync.ClearLocalPose();
 

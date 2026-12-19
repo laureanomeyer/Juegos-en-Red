@@ -1,5 +1,4 @@
 using Photon.Pun;
-using Photon.Realtime;
 using Photon.Voice.Unity;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -37,13 +36,13 @@ public class RadioPushToTalk : MonoBehaviourPunCallbacks
         IsPressing = pressing;
         InCentralRoom = inCentral;
         recorder.TransmitEnabled = pressing;
-
-        photonView.RPC(nameof(RPC_VoiceState), RpcTarget.Others, IsPressing, InCentralRoom);
     }
 
-    [PunRPC]
-    private void RPC_VoiceState(bool pressing, bool inCentral)
+
+    public void ApplyRemoteState(bool pressing, bool inCentral)
     {
+        if (pressing == IsPressing && inCentral == InCentralRoom) return;
+
         IsPressing = pressing;
         InCentralRoom = inCentral;
         ApplySpeaker();
@@ -52,12 +51,6 @@ public class RadioPushToTalk : MonoBehaviourPunCallbacks
     private void ApplySpeaker()
     {
         if (speakerSource != null) speakerSource.spatialBlend = InCentralRoom ? 1f : 0f;
-    }
-
-    public override void OnPlayerEnteredRoom(Player newPlayer)
-    {
-        if (photonView.IsMine)
-            photonView.RPC(nameof(RPC_VoiceState), newPlayer, IsPressing, InCentralRoom);
     }
 
     public void EnterCentralRoom()

@@ -1,40 +1,113 @@
+using System.Collections.Generic;
 using Photon.Pun;
 using Photon.Realtime;
 using UnityEngine;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
 [RequireComponent(typeof(PhotonView))]
-public class PlayerPositionSync : MonoBehaviourPun
+public class PlayerPositionSync : MonoBehaviourPun, IPunObservable
 {
-    public const string POS_KEY = "pos";
-    public const string ROT_KEY = "rotY";
-    public const string ROOM_KEY = "posRoom";
+    public const string POSE_KEY = "pose";
 
     private const float MIN_DISTANCE = 0.1f;
+    private const float FULL_SYNC_INTERVAL = 0.5f; // reenvío aunque nada cambie, por si se perdió un paquete
+    private const float MAX_HEAD_PITCH = 60f;
+    private const float HEAD_TURN_SPEED = 360f;    // grados por segundo
+
     [SerializeField] private float sendInterval = 1f; // cada cuánto se revisa
+    [Tooltip("Muestra en consola los paquetes de estado enviados y recibidos")]
+    [SerializeField] private bool debugLogs;
 
     private Vector3 lastSentPosition;
     private float timer;
 
-    // Última pose del jugador local, guardada EN MEMORIA cada frame.
-    // Las Custom Properties se mandan cada 1 s, así que al caerse pueden tener hasta 1 s de atraso
-    // (y mientras no hay red no se pueden mandar). Esta copia local es exacta al momento del corte
-    // y sobrevive aunque Photon destruya el Player, porque es estática.
+    private RadioPushToTalk radio;
+    private PlayerLook look;
+    private Transform head;          // hueso de la cabeza, solo si el modelo es Humanoid
+    private PlayerNetState lastSent;
+    private float nextFullSync;
+    private float remotePitch;
+    private float shownPitch;
+
+
     private static bool hasLocalPose;
     private static Vector3 localPosition;
     private static Quaternion localRotation;
     private static string localPoseRoom;
 
+    private void Awake()
+    {
+        radio = GetComponentInChildren<RadioPushToTalk>(true);
+        look = GetComponentInChildren<PlayerLook>(true);
+
+
+        if (photonView.ObservedComponents == null)
+            photonView.ObservedComponents = new List<Component>();
+        if (!photonView.ObservedComponents.Contains(this))
+            photonView.ObservedComponents.Add(this);
+        if (photonView.Synchronization == ViewSynchronization.Off)
+            photonView.Synchronization = ViewSynchronization.UnreliableOnChange;
+    }
+
     private void Start()
     {
         lastSentPosition = transform.position;
+
+        var animator = GetComponentInChildren<Animator>(true);
+        if (!photonView.IsMine && animator != null && animator.isHuman)
+            head = animator.GetBoneTransform(HumanBodyBones.Head);
+    }
+
+
+    public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
+    {
+        if (stream.IsWriting)
+        {
+            PlayerNetState state = ReadLocalState();
+
+            if (!state.IsDifferentFrom(lastSent) && Time.time < nextFullSync)
+            {
+                stream.SendNext(null);
+                return;
+            }
+
+            byte[] bytes = state.ToBytes();
+            stream.SendNext(bytes);
+            lastSent = state;
+            nextFullSync = Time.time + FULL_SYNC_INTERVAL;
+
+            if (debugLogs) Debug.Log($"[PlayerState] Enviado: {System.BitConverter.ToString(bytes)}", this);
+        }
+        else if (stream.ReceiveNext() is byte[] bytes && PlayerNetState.TryParse(bytes, out var state))
+        {
+            remotePitch = state.Pitch;
+            if (radio != null) radio.ApplyRemoteState(state.Talking, state.InCentralRoom);
+
+            if (debugLogs) Debug.Log($"[PlayerState] Recibido: {System.BitConverter.ToString(bytes)}", this);
+        }
+    }
+
+    private PlayerNetState ReadLocalState() => new PlayerNetState
+    {
+        Talking = radio != null && radio.IsPressing,
+        InCentralRoom = radio == null || radio.InCentralRoom,
+        Pitch = look != null ? look.Pitch : 0f
+    };
+
+    private void LateUpdate()
+    {
+        if (head == null) return;
+
+        float target = Mathf.Clamp(remotePitch, -MAX_HEAD_PITCH, MAX_HEAD_PITCH);
+        shownPitch = Mathf.MoveTowards(shownPitch, target, HEAD_TURN_SPEED * Time.deltaTime);
+        head.rotation = Quaternion.AngleAxis(shownPitch, transform.right) * head.rotation;
     }
 
     private void Update()
     {
         if (!photonView.IsMine) return;
 
-        // Solo se actualiza mientras hay conexión: así queda la pose del momento exacto del corte.
+
         if (PhotonNetwork.InRoom)
         {
             hasLocalPose = true;
@@ -54,9 +127,7 @@ public class PlayerPositionSync : MonoBehaviourPun
         lastSentPosition = transform.position;
         PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable
         {
-            { POS_KEY, transform.position },
-            { ROT_KEY, transform.eulerAngles.y },
-            { ROOM_KEY, PhotonNetwork.CurrentRoom.Name }
+            { POSE_KEY, new PlayerPose(transform.position, transform.eulerAngles.y, PhotonNetwork.CurrentRoom.Name) }
         });
     }
 
@@ -65,25 +136,16 @@ public class PlayerPositionSync : MonoBehaviourPun
         position = Vector3.zero;
         rotation = Quaternion.identity;
 
-        if (player == null || !player.CustomProperties.TryGetValue(POS_KEY, out object pos))
-            return false;
+        if (player == null || !PhotonNetwork.InRoom) return false;
+        if (!player.CustomProperties.TryGetValue(POSE_KEY, out object value) || value is not PlayerPose pose) return false;
+        if (pose.Room != PhotonNetwork.CurrentRoom.Name) return false;
 
-        if (!PhotonNetwork.InRoom
-            || !player.CustomProperties.TryGetValue(ROOM_KEY, out object room)
-            || (string)room != PhotonNetwork.CurrentRoom.Name)
-            return false;
-
-        position = (Vector3)pos;
-        if (player.CustomProperties.TryGetValue(ROT_KEY, out object rotY))
-            rotation = Quaternion.Euler(0f, (float)rotY, 0f);
-
+        position = pose.Position;
+        rotation = Quaternion.Euler(0f, pose.RotationY, 0f);
         return true;
     }
 
-    /// <summary>
-    /// Pose local guardada al momento del corte. Se usa solo al reconectar.
-    /// Se consume: después de leerla se borra, para que no se use en un spawn normal.
-    /// </summary>
+
     public static bool TryTakeLocalPose(out Vector3 position, out Quaternion rotation)
     {
         position = localPosition;
@@ -110,22 +172,16 @@ public class PlayerPositionSync : MonoBehaviourPun
         if (PhotonNetwork.InRoom)
             PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable
             {
-                { POS_KEY, null },
-                { ROT_KEY, null },
-                { ROOM_KEY, null }
+                { POSE_KEY, null }
             });
 
-        PhotonNetwork.LocalPlayer.CustomProperties.Remove(POS_KEY);
-        PhotonNetwork.LocalPlayer.CustomProperties.Remove(ROT_KEY);
-        PhotonNetwork.LocalPlayer.CustomProperties.Remove(ROOM_KEY);
+        PhotonNetwork.LocalPlayer.CustomProperties.Remove(POSE_KEY);
     }
 
     public static void ClearLocalPose()
     {
         ClearLocalCache();
-        PhotonNetwork.LocalPlayer.CustomProperties.Remove(POS_KEY);
-        PhotonNetwork.LocalPlayer.CustomProperties.Remove(ROT_KEY);
-        PhotonNetwork.LocalPlayer.CustomProperties.Remove(ROOM_KEY);
+        PhotonNetwork.LocalPlayer.CustomProperties.Remove(POSE_KEY);
         PhotonNetwork.LocalPlayer.CustomProperties.Remove(PlayerSpawner.SLOT_KEY);
     }
 }
