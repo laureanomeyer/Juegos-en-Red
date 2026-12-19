@@ -99,6 +99,26 @@ MonoBehaviour:
     m_Key: roomStateFull
     m_Metadata:
       m_Items: []
+  - m_Id: 283185548427264
+    m_Key: ReconnectionPanel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 283670707765248
+    m_Key: VictoryPanelTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 284017631232000
+    m_Key: PausePanelTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 284082030575616
+    m_Key: PausePanelResume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 284104897921024
+    m_Key: PausePanelQuit
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

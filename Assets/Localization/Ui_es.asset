@@ -104,6 +104,26 @@ MonoBehaviour:
     m_Localized: Llena
     m_Metadata:
       m_Items: []
+  - m_Id: 283185548427264
+    m_Localized: Reconectando...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 283670707765248
+    m_Localized: "\xA1Ganaron!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 284017631232000
+    m_Localized: Pausa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 284082030575616
+    m_Localized: Reanudar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 284104897921024
+    m_Localized: Salir
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

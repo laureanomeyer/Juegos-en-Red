@@ -1,11 +1,13 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using Photon.Pun;
 using Photon.Realtime;
 using Photon.Voice.PUN;
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
+using UnityEngine.Localization; 
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
 [DefaultExecutionOrder(-100)]
@@ -49,7 +51,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     private const float ATTEMPT_TIMEOUT = 8f;         
     private const string PASSWORD_KEY = "pwd";
     private const string HAS_PASSWORD_KEY = "hasPwd";
-    private const string NOT_READY_MSG = "Todavía conectando al servidor, esperá un segundo e intentá de nuevo";
+    private string not_ready_msg;
+    private string incorrectPswd;
 
     private readonly Dictionary<string, RoomInfo> cachedRoomList = new Dictionary<string, RoomInfo>();
     private readonly HashSet<int> inactiveActors = new HashSet<int>();
@@ -108,6 +111,32 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         PhotonNetwork.KeepAliveInBackground = 60f;
         PlayerPose.Register();
         PhotonNetwork.ConnectUsingSettings();
+
+        
+    }
+
+    public override void OnEnable()
+    {
+        base.OnEnable();
+        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        UpdateLocalizedStrings();
+    }
+
+    public override void OnDisable()
+    {
+        base.OnDisable();
+        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+    }
+
+    private void OnLocaleChanged(Locale newLocale)
+    {
+        UpdateLocalizedStrings();
+    }
+
+    private void UpdateLocalizedStrings()
+    {
+        not_ready_msg = LocalizationSettings.StringDatabase.GetLocalizedString("ScriptsStringsTable", "NotReadyMsg");
+        incorrectPswd = LocalizationSettings.StringDatabase.GetLocalizedString("ScriptsStringsTable", "IncorrectPswd");
     }
 
 
@@ -131,7 +160,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (!IsReady)
         {
-            OnCreateFailed?.Invoke(NOT_READY_MSG);
+            OnCreateFailed?.Invoke(not_ready_msg);
             return;
         }
 
@@ -159,7 +188,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (!IsReady)
         {
-            OnJoinFailed?.Invoke(NOT_READY_MSG);
+            OnJoinFailed?.Invoke(not_ready_msg);
             return;
         }
 
@@ -168,7 +197,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             string realPassword = info.CustomProperties.TryGetValue(PASSWORD_KEY, out var pw) ? (string)pw : "";
             if (realPassword != enteredPassword)
             {
-                OnJoinFailed?.Invoke("Contraseña incorrecta");
+                OnJoinFailed?.Invoke(incorrectPswd);
                 return;
             }
         }
@@ -181,7 +210,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (!IsReady)
         {
-            OnJoinFailed?.Invoke(NOT_READY_MSG);
+            OnJoinFailed?.Invoke(not_ready_msg);
             return;
         }
 
@@ -258,7 +287,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         voiceWait = null;
 
         if (IsReady) action();
-        else OnJoinFailed?.Invoke(NOT_READY_MSG);
+        else OnJoinFailed?.Invoke(not_ready_msg);
     }
 
     private static bool VoiceBusy(LoadBalancingClient c) =>

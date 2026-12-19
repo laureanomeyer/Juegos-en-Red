@@ -104,6 +104,26 @@ MonoBehaviour:
     m_Localized: Full
     m_Metadata:
       m_Items: []
+  - m_Id: 283185548427264
+    m_Localized: Reconnecting...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 283670707765248
+    m_Localized: "\xA1You Win!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 284017631232000
+    m_Localized: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 284082030575616
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 284104897921024
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

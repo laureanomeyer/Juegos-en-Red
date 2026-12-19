@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: ScriptsStringsTable Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: ScriptsStringsTable
+  m_TableCollectionNameGuidString: 36078350d05e49c4082bf68083a91497
+  m_Entries:
+  - m_Id: 264161787904
+    m_Key: WaitingPlayer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 781210419200
+    m_Key: PartnerDisconnected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 759265820672
+    m_Key: PartnerLeft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4063098109952
+    m_Key: DisconnectedSuffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6121746399232
+    m_Key: NotReadyMsg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6963585155072
+    m_Key: IncorrectPswd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13072551182336
+    m_Key: ReconnectionStatus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13903858040832
+    m_Key: ReconnectionAttemptMsg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18537553133568
+    m_Key: VictoryCountdownMsg
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 8109338506776543349
+  references:
+    version: 2
+    RefIds:
+    - rid: 8109338506776543349
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797711013923

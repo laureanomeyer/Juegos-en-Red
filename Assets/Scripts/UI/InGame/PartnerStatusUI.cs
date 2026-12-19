@@ -1,12 +1,23 @@
 using Photon.Realtime;
 using TMPro;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 
 public class PartnerStatusUI : MonoBehaviour
 {
     [SerializeField] private GameObject banner;
     [SerializeField] private TMP_Text messageText;
+    private string waitingPlayer;
+    private string partnerLeft;
+    private string partnerDisconnected;
 
+    private void Awake()
+    {
+        waitingPlayer = LocalizationSettings.StringDatabase.GetLocalizedString("ScriptsStringsTable", "WaitingPlayer");
+        partnerLeft = LocalizationSettings.StringDatabase.GetLocalizedString("ScriptsStringsTable", "PartnerLeft");
+        partnerDisconnected = LocalizationSettings.StringDatabase.GetLocalizedString("ScriptsStringsTable", "PartnerDisconnected");
+    }
     private void OnEnable()
     {
         var manager = PhotonManager.Instance;
@@ -18,7 +29,7 @@ public class PartnerStatusUI : MonoBehaviour
         manager.OnPartnerLeft += HandlePartnerLeft;
 
         if (manager.HasPartner) Hide();
-        else Show("Esperando al otro jugador...");
+        else Show(waitingPlayer);
     }
 
     private void OnDisable()
@@ -35,10 +46,10 @@ public class PartnerStatusUI : MonoBehaviour
     private void HandlePartnerBack(Player partner) => Hide();
 
     private void HandlePartnerDisconnected(Player partner) =>
-        Show("Tu compañero se desconectó. Esperando que vuelva...");
+        Show(partnerDisconnected);
 
     private void HandlePartnerLeft(Player partner) =>
-        Show("Tu compañero se fue. Esperando a otro jugador...");
+        Show(partnerLeft);
 
     private void Show(string message)
     {
