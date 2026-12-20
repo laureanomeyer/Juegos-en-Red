@@ -9,9 +9,12 @@ public class RoomFlowController : MonoBehaviour
 
     private string pendingRoomName;
     private INetworkService network;
+    private ILocalizationService localization;
 
     private void Awake()
     {
+        localization = ServiceLocator.Get<ILocalizationService>();
+
         mainMenuPanel.OnCreateRoomClicked += ShowCreateRoomPanel;
         mainMenuPanel.OnJoinRoomClicked += ShowJoinRoomPanel;
         mainMenuPanel.OnLastRoomClicked += HandleLastRoomClicked;
@@ -95,11 +98,11 @@ public class RoomFlowController : MonoBehaviour
     {
         if (string.IsNullOrWhiteSpace(roomName))
         {
-            createRoomPanel.SetStatus("Poné un nombre de sala");
+            createRoomPanel.SetStatus(T("RoomNameRequired", "Poné un nombre de sala"));
             return;
         }
 
-        createRoomPanel.SetStatus("Creando sala...");
+        createRoomPanel.SetStatus(T("RoomCreating", "Creando sala..."));
         network.CreateRoom(roomName.Trim(), password);
     }
 
@@ -113,7 +116,7 @@ public class RoomFlowController : MonoBehaviour
     {
         if (string.IsNullOrEmpty(pendingRoomName)) return;
 
-        joinPopupPanel.SetStatus("Buscando sala...");
+        joinPopupPanel.SetStatus(T("RoomSearching", "Buscando sala..."));
         network.JoinRoom(pendingRoomName, password);
     }
 
@@ -124,7 +127,7 @@ public class RoomFlowController : MonoBehaviour
         string room = mainMenuPanel.LastRoom;
         if (string.IsNullOrEmpty(room)) return;
 
-        mainMenuPanel.SetStatus("Volviendo a la sala...");
+        mainMenuPanel.SetStatus(T("RoomRejoining", "Volviendo a la sala..."));
         network.RejoinOrJoin(room);
     }
 
@@ -148,7 +151,7 @@ public class RoomFlowController : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(nick))
         {
-            mainMenuPanel.SetStatus("Poné un nickname");
+            mainMenuPanel.SetStatus(T("NicknameRequired", "Poné un nickname"));
             return false;
         }
 
@@ -167,6 +170,11 @@ public class RoomFlowController : MonoBehaviour
     private void HandleConnectionLost()
     {
         ShowMainMenu();
-        mainMenuPanel.SetStatus("Se perdió la conexión con el servidor");
+        mainMenuPanel.SetStatus(T("ConnectionLostMsg", "Se perdió la conexión con el servidor"));
     }
+
+    private const string UI_TABLE = "Ui";
+
+    private string T(string key, string fallback) =>
+        localization != null ? localization.Get(UI_TABLE, key, fallback) : fallback;
 }

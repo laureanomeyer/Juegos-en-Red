@@ -19,6 +19,8 @@ public class MainMenuPanelUI : MonoBehaviour
     public string Nickname => nicknameInput != null ? nicknameInput.text.Trim() : "";
     public string LastRoom { get; private set; }
 
+    private ILocalizationService localization;
+
     private void Awake()
     {
         createRoomButton.onClick.AddListener(() => OnCreateRoomClicked?.Invoke());
@@ -37,8 +39,26 @@ public class MainMenuPanelUI : MonoBehaviour
             lastRoomButton.gameObject.SetActive(!string.IsNullOrEmpty(LastRoom));
         }
 
-        if (lastRoomButtonText != null)
-            lastRoomButtonText.text = $"Volver a {LastRoom}";
+        localization = ServiceLocator.Get<ILocalizationService>();
+        RefreshLastRoomText();
+    }
+
+    private void OnEnable()
+    {
+        if (localization != null) localization.OnLanguageChanged += RefreshLastRoomText;
+        RefreshLastRoomText();
+    }
+
+    private void OnDisable()
+    {
+        if (localization != null) localization.OnLanguageChanged -= RefreshLastRoomText;
+    }
+
+    private void RefreshLastRoomText()
+    {
+        if (lastRoomButtonText == null) return;
+        string format = localization != null ? localization.Get("Ui", "LastRoomButton", "Volver a {0}") : "Volver a {0}";
+        lastRoomButtonText.text = string.Format(format, LastRoom);
     }
 
     public void Show() => gameObject.SetActive(true);

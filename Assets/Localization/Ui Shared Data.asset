@@ -64,39 +64,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 8262397468672
-    m_Key: nicknameRequired
+    m_Key: NicknameRequired
     m_Metadata:
       m_Items: []
   - m_Id: 8401010827264
-    m_Key: roomNameRequired
+    m_Key: RoomNameRequired
     m_Metadata:
       m_Items: []
   - m_Id: 8498171879424
-    m_Key: roomCreating
+    m_Key: RoomCreating
     m_Metadata:
       m_Items: []
   - m_Id: 8592480804864
-    m_Key: roomSearching
+    m_Key: RoomSearching
     m_Metadata:
       m_Items: []
   - m_Id: 8708713357312
-    m_Key: roomRejoining
+    m_Key: RoomRejoining
     m_Metadata:
       m_Items: []
   - m_Id: 9893621014528
-    m_Key: connectionLost
+    m_Key: ConnectionLostMsg
     m_Metadata:
       m_Items: []
   - m_Id: 10502948528128
-    m_Key: menuLastRoom
+    m_Key: LastRoomButton
     m_Metadata:
       m_Items: []
   - m_Id: 10724315504640
-    m_Key: roomStateInProgress
+    m_Key: RoomInProgress
     m_Metadata:
       m_Items: []
   - m_Id: 12041096273920
-    m_Key: roomStateFull
+    m_Key: RoomFull
     m_Metadata:
       m_Items: []
   - m_Id: 283185548427264

@@ -9,14 +9,27 @@ public class UnityLocalizationService : ILocalizationService
 {
     public const string DEFAULT_TABLE = "ScriptsStringsTable";
 
-    public event Action OnLanguageChanged;
+    private Action languageChanged;
+    private bool hooked;
 
-    public UnityLocalizationService()
+    public event Action OnLanguageChanged
     {
+        add
+        {
+            Hook();
+            languageChanged += value;
+        }
+        remove => languageChanged -= value;
+    }
+
+    private void Hook()
+    {
+        if (hooked) return;
+        hooked = true;
         LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
     }
 
-    private void HandleLocaleChanged(Locale _) => OnLanguageChanged?.Invoke();
+    private void HandleLocaleChanged(Locale _) => languageChanged?.Invoke();
 
     public IEnumerator WaitUntilReady()
     {

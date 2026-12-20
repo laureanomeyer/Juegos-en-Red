@@ -529,7 +529,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks, INetworkService
         }
 
         string friendly = returnCode == ErrorCode.GameDoesNotExist
-            ? "No existe una sala con ese nombre"
+            ? localization.Get("Ui", "RoomNotFound", "No existe una sala con ese nombre")
             : message;
 
         OnJoinFailed?.Invoke(friendly);

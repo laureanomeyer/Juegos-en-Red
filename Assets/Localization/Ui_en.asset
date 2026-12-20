@@ -16,8 +16,7 @@ MonoBehaviour:
     m_Code: en
   m_SharedData: {fileID: 11400000, guid: 99a7660c96c0da14a9245aa415cdbd98, type: 2}
   m_Metadata:
-    m_Items:
-    - rid: 4629262141885776166
+    m_Items: []
   m_TableData:
   - m_Id: 219400118272
     m_Localized: We can do this
@@ -94,8 +93,7 @@ MonoBehaviour:
   - m_Id: 10502948528128
     m_Localized: Back to {0}
     m_Metadata:
-      m_Items:
-      - rid: 4629262141885776166
+      m_Items: []
   - m_Id: 10724315504640
     m_Localized: In Progress
     m_Metadata:
@@ -138,10 +136,4 @@ MonoBehaviour:
       m_Items: []
   references:
     version: 2
-    RefIds:
-    - rid: 4629262141885776166
-      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_Entries: 
-        m_SharedEntries:
-        - id: 10502948528128
+    RefIds: []
