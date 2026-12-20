@@ -1,15 +1,16 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.Localization;
-using UnityEngine.Localization.Settings;
 
 public class ReconnectionUI : MonoBehaviour
 {
     [SerializeField] private GameObject overlay;
 
-    private TMP_Text statusText; 
+    private TMP_Text statusText;
     private string reconnectionStatus;
-    private string reconnectionAttemptFormat; // Ej. en tabla: "Se cortó la conexión. Reconectando... (intento {0}/{1}, {2:0}s)"
+    private string reconnectionAttemptFormat;
+
+    private INetworkService network;
+    private ILocalizationService localization;
 
     private float deadline;
     private int attempt;
@@ -23,45 +24,44 @@ public class ReconnectionUI : MonoBehaviour
 
     private void OnEnable()
     {
-        
-        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
-        UpdateLocalizedStrings();
+        localization = ServiceLocator.Get<ILocalizationService>();
+        if (localization != null)
+        {
+            localization.OnLanguageChanged += HandleLanguageChanged;
+            UpdateLocalizedStrings();
+        }
 
-        if (PhotonManager.Instance == null) return;
+        if (!ServiceLocator.TryGet(out network)) return;
 
-        PhotonManager.Instance.OnReconnecting += Show;
-        PhotonManager.Instance.OnReconnectAttempt += HandleAttempt;
-        PhotonManager.Instance.OnReconnected += Hide;
-        PhotonManager.Instance.OnConnectionLost += Hide;
+        network.OnReconnecting += Show;
+        network.OnReconnectAttempt += HandleAttempt;
+        network.OnReconnected += Hide;
+        network.OnConnectionLost += Hide;
     }
 
     private void OnDisable()
     {
-        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+        if (localization != null) localization.OnLanguageChanged -= HandleLanguageChanged;
+        if (network == null) return;
 
-        if (PhotonManager.Instance == null) return;
-
-        PhotonManager.Instance.OnReconnecting -= Show;
-        PhotonManager.Instance.OnReconnectAttempt -= HandleAttempt;
-        PhotonManager.Instance.OnReconnected -= Hide;
-        PhotonManager.Instance.OnConnectionLost -= Hide;
+        network.OnReconnecting -= Show;
+        network.OnReconnectAttempt -= HandleAttempt;
+        network.OnReconnected -= Hide;
+        network.OnConnectionLost -= Hide;
     }
 
-    private void OnLocaleChanged(Locale newLocale)
+    private void HandleLanguageChanged()
     {
         UpdateLocalizedStrings();
 
-        // Si el cartel está abierto antes del primer intento, refrescamos el texto al instante
         if (overlay.activeSelf && attempt == 0 && statusText != null)
-        {
             statusText.text = reconnectionStatus;
-        }
     }
 
     private void UpdateLocalizedStrings()
     {
-        reconnectionStatus = LocalizationSettings.StringDatabase.GetLocalizedString("ScriptsStringsTable", "ReconnectionStatus");
-        reconnectionAttemptFormat = LocalizationSettings.StringDatabase.GetLocalizedString("ScriptsStringsTable", "ReconnectionAttemptMsg");
+        reconnectionStatus = localization.Get("ReconnectionStatus", "Se cortó la conexión. Reconectando...");
+        reconnectionAttemptFormat = localization.Get("ReconnectionAttemptMsg", "Se cortó la conexión. Reconectando... (intento {0}/{1}, {2:0}s)");
     }
 
     private void Update()

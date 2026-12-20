@@ -8,6 +8,7 @@ public class RoomFlowController : MonoBehaviour
     [SerializeField] private JoinPopupPanelUI joinPopupPanel;
 
     private string pendingRoomName;
+    private INetworkService network;
 
     private void Awake()
     {
@@ -29,32 +30,32 @@ public class RoomFlowController : MonoBehaviour
     {
         ShowMainMenu();
 
-        if (PhotonManager.Instance == null)
+        if (!ServiceLocator.TryGet(out network))
         {
-            Debug.LogError("[RoomFlowController] Falta el PhotonManager en la escena Menu.");
+            Debug.LogError("[RoomFlowController] No hay INetworkService registrado (falta el PhotonManager en la escena Menu).");
             return;
         }
 
-        PhotonManager.Instance.OnCreateFailed += HandleFailure;
-        PhotonManager.Instance.OnJoinFailed += HandleFailure;
-        PhotonManager.Instance.OnRoomJoined += HideAll;
-        PhotonManager.Instance.OnConnectionLost += HandleConnectionLost;
-        PhotonManager.Instance.OnRoomListUpdated += joinRoomPanel.Refresh;
-        PhotonManager.Instance.OnRejoinFailed += HandleRejoinFailed;
+        network.OnCreateFailed += HandleFailure;
+        network.OnJoinFailed += HandleFailure;
+        network.OnRoomJoined += HideAll;
+        network.OnConnectionLost += HandleConnectionLost;
+        network.OnRoomListUpdated += joinRoomPanel.Refresh;
+        network.OnRejoinFailed += HandleRejoinFailed;
 
-        joinRoomPanel.Refresh(PhotonManager.Instance.CachedRoomList);
+        joinRoomPanel.Refresh(network.Rooms);
     }
 
     private void OnDisable()
     {
-        if (PhotonManager.Instance == null) return;
+        if (network == null) return;
 
-        PhotonManager.Instance.OnCreateFailed -= HandleFailure;
-        PhotonManager.Instance.OnJoinFailed -= HandleFailure;
-        PhotonManager.Instance.OnRoomJoined -= HideAll;
-        PhotonManager.Instance.OnConnectionLost -= HandleConnectionLost;
-        PhotonManager.Instance.OnRoomListUpdated -= joinRoomPanel.Refresh;
-        PhotonManager.Instance.OnRejoinFailed -= HandleRejoinFailed;
+        network.OnCreateFailed -= HandleFailure;
+        network.OnJoinFailed -= HandleFailure;
+        network.OnRoomJoined -= HideAll;
+        network.OnConnectionLost -= HandleConnectionLost;
+        network.OnRoomListUpdated -= joinRoomPanel.Refresh;
+        network.OnRejoinFailed -= HandleRejoinFailed;
     }
 
     private void ShowMainMenu()
@@ -79,7 +80,7 @@ public class RoomFlowController : MonoBehaviour
 
         mainMenuPanel.Hide();
         joinRoomPanel.Show();
-        joinRoomPanel.Refresh(PhotonManager.Instance.CachedRoomList);
+        joinRoomPanel.Refresh(network.Rooms);
     }
 
     private void HideAll()
@@ -94,12 +95,12 @@ public class RoomFlowController : MonoBehaviour
     {
         if (string.IsNullOrWhiteSpace(roomName))
         {
-            createRoomPanel.SetStatus(Loc.Get(LocKeys.RoomNameRequired));
+            createRoomPanel.SetStatus("Poné un nombre de sala");
             return;
         }
 
-        createRoomPanel.SetStatus(Loc.Get(LocKeys.RoomCreating));
-        PhotonManager.Instance.CreateRoom(roomName.Trim(), password);
+        createRoomPanel.SetStatus("Creando sala...");
+        network.CreateRoom(roomName.Trim(), password);
     }
 
     private void HandleRoomSelected(string roomName, bool hasPassword)
@@ -112,8 +113,8 @@ public class RoomFlowController : MonoBehaviour
     {
         if (string.IsNullOrEmpty(pendingRoomName)) return;
 
-        joinPopupPanel.SetStatus(Loc.Get(LocKeys.RoomSearching));
-        PhotonManager.Instance.JoinRoom(pendingRoomName, password);
+        joinPopupPanel.SetStatus("Buscando sala...");
+        network.JoinRoom(pendingRoomName, password);
     }
 
     private void HandleLastRoomClicked()
@@ -123,14 +124,13 @@ public class RoomFlowController : MonoBehaviour
         string room = mainMenuPanel.LastRoom;
         if (string.IsNullOrEmpty(room)) return;
 
-        mainMenuPanel.SetStatus(Loc.Get(LocKeys.RoomRejoining));
-        PhotonManager.Instance.RejoinOrJoin(room);
+        mainMenuPanel.SetStatus("Volviendo a la sala...");
+        network.RejoinOrJoin(room);
     }
 
     private void HandleRejoinFailed(string room)
     {
-        bool hasPassword = PhotonManager.Instance.CachedRoomList.TryGetValue(room, out var info)
-                           && PhotonManager.Instance.RoomHasPassword(info);
+        bool hasPassword = network.TryGetRoom(room, out var info) && info.HasPassword;
 
         if (hasPassword)
         {
@@ -139,7 +139,7 @@ public class RoomFlowController : MonoBehaviour
             return;
         }
 
-        PhotonManager.Instance.JoinRoom(room, "");
+        network.JoinRoom(room, "");
     }
 
     private bool TryApplyNickname()
@@ -148,27 +148,25 @@ public class RoomFlowController : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(nick))
         {
-            mainMenuPanel.SetStatus(Loc.Get(LocKeys.NicknameRequired));
+            mainMenuPanel.SetStatus("Poné un nickname");
             return false;
         }
 
         mainMenuPanel.SetStatus("");
-        PhotonManager.Instance.SetNickname(nick);
+        network.SetNickname(nick);
         return true;
     }
 
     private void HandleFailure(string message)
     {
-        string text = Loc.GetOrRaw(message);
-
-        if (joinPopupPanel.gameObject.activeSelf) joinPopupPanel.SetStatus(text);
-        else if (createRoomPanel.gameObject.activeSelf) createRoomPanel.SetStatus(text);
-        else mainMenuPanel.SetStatus(text);
+        if (joinPopupPanel.gameObject.activeSelf) joinPopupPanel.SetStatus(message);
+        else if (createRoomPanel.gameObject.activeSelf) createRoomPanel.SetStatus(message);
+        else mainMenuPanel.SetStatus(message);
     }
 
     private void HandleConnectionLost()
     {
         ShowMainMenu();
-        mainMenuPanel.SetStatus(Loc.Get(LocKeys.ConnectionLost));
+        mainMenuPanel.SetStatus("Se perdió la conexión con el servidor");
     }
 }

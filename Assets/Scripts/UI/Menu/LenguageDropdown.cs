@@ -1,15 +1,12 @@
 using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Localization;
-using UnityEngine.Localization.Settings;
 
 [RequireComponent(typeof(TMP_Dropdown))]
 public class LanguageDropdown : MonoBehaviour
 {
     TMP_Dropdown _dropdown;
-    bool _isChanging;
+    ILocalizationService _localization;
 
     void Awake()
     {
@@ -18,69 +15,32 @@ public class LanguageDropdown : MonoBehaviour
 
     IEnumerator Start()
     {
-        yield return LocalizationSettings.InitializationOperation;
+        _localization = ServiceLocator.Get<ILocalizationService>();
+        if (_localization == null) yield break;
+
+        yield return _localization.WaitUntilReady();
 
         PopulateDropdown();
         _dropdown.onValueChanged.AddListener(OnDropdownChanged);
-        LocalizationSettings.SelectedLocaleChanged += OnLocaleChangedExternally;
+        _localization.OnLanguageChanged += OnLanguageChangedExternally;
     }
 
     void OnDestroy()
     {
         if (_dropdown != null)
             _dropdown.onValueChanged.RemoveListener(OnDropdownChanged);
-        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChangedExternally;
+        if (_localization != null)
+            _localization.OnLanguageChanged -= OnLanguageChangedExternally;
     }
 
     void PopulateDropdown()
     {
-        var locales = LocalizationSettings.AvailableLocales.Locales;
-        var options = new List<string>();
-        int currentIndex = 0;
-
-        for (int i = 0; i < locales.Count; i++)
-        {
-            string label = locales[i].Identifier.CultureInfo != null
-                ? locales[i].Identifier.CultureInfo.NativeName
-                : locales[i].LocaleName;
-
-            if (!string.IsNullOrEmpty(label))
-                label = char.ToUpper(label[0]) + label.Substring(1);
-
-            options.Add(label);
-
-            if (locales[i] == LocalizationSettings.SelectedLocale)
-                currentIndex = i;
-        }
-
         _dropdown.ClearOptions();
-        _dropdown.AddOptions(options);
-        _dropdown.SetValueWithoutNotify(currentIndex);
+        _dropdown.AddOptions(new System.Collections.Generic.List<string>(_localization.Languages));
+        _dropdown.SetValueWithoutNotify(_localization.CurrentLanguage);
     }
 
-    void OnDropdownChanged(int index)
-    {
-        if (_isChanging) return;
-        StartCoroutine(SetLocaleRoutine(index));
-    }
+    void OnDropdownChanged(int index) => _localization.SetLanguage(index);
 
-    IEnumerator SetLocaleRoutine(int index)
-    {
-        _isChanging = true;
-        yield return LocalizationSettings.InitializationOperation;
-
-        var locales = LocalizationSettings.AvailableLocales.Locales;
-        if (index >= 0 && index < locales.Count)
-            LocalizationSettings.SelectedLocale = locales[index];
-
-        _isChanging = false;
-    }
-
-    void OnLocaleChangedExternally(Locale newLocale)
-    {
-        var locales = LocalizationSettings.AvailableLocales.Locales;
-        int index = locales.IndexOf(newLocale);
-        if (index >= 0)
-            _dropdown.SetValueWithoutNotify(index);
-    }
+    void OnLanguageChangedExternally() => _dropdown.SetValueWithoutNotify(_localization.CurrentLanguage);
 }

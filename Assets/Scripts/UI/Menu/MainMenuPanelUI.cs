@@ -1,8 +1,5 @@
 using System;
-using System.Collections;
 using UnityEngine;
-using UnityEngine.Localization;
-using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 using TMPro;
 
@@ -27,7 +24,7 @@ public class MainMenuPanelUI : MonoBehaviour
         createRoomButton.onClick.AddListener(() => OnCreateRoomClicked?.Invoke());
         joinRoomButton.onClick.AddListener(() => OnJoinRoomClicked?.Invoke());
 
-        SaveData save = SaveService.Load();
+        SaveData save = ServiceLocator.Get<ISaveService>().Load();
 
         if (nicknameInput != null && !string.IsNullOrEmpty(save.nickname))
             nicknameInput.text = save.nickname;
@@ -39,34 +36,9 @@ public class MainMenuPanelUI : MonoBehaviour
             lastRoomButton.onClick.AddListener(() => OnLastRoomClicked?.Invoke());
             lastRoomButton.gameObject.SetActive(!string.IsNullOrEmpty(LastRoom));
         }
-    }
 
-    private void OnEnable()
-    {
-        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
-
-        if (LocalizationSettings.InitializationOperation.IsDone)
-            RefreshLastRoomText();
-    }
-
-    private void OnDisable()
-    {
-        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
-    }
-
-    private IEnumerator Start()
-    {
-        yield return LocalizationSettings.InitializationOperation;
-        RefreshLastRoomText();
-    }
-
-    private void OnLocaleChanged(Locale _) => RefreshLastRoomText();
-
-    private void RefreshLastRoomText()
-    {
-        if (lastRoomButtonText == null || string.IsNullOrEmpty(LastRoom)) return;
-
-        lastRoomButtonText.text = Loc.Get(LocKeys.LastRoom, LastRoom);
+        if (lastRoomButtonText != null)
+            lastRoomButtonText.text = $"Volver a {LastRoom}";
     }
 
     public void Show() => gameObject.SetActive(true);

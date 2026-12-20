@@ -5,23 +5,21 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
-using UnityEngine.Localization; 
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
 [DefaultExecutionOrder(-100)]
-public class PhotonManager : MonoBehaviourPunCallbacks
+public class PhotonManager : MonoBehaviourPunCallbacks, INetworkService
 {
-    public static PhotonManager Instance { get; private set; }
+    private static PhotonManager Instance { get; set; }
     public event Action OnRoomJoined;
-    public event Action<IReadOnlyDictionary<string, RoomInfo>> OnRoomListUpdated;
+    public event Action<IReadOnlyList<RoomSummary>> OnRoomListUpdated;
     public event Action<string> OnCreateFailed;
     public event Action<string> OnJoinFailed;
-    public event Action<Player> OnPlayerEntered;
-    public event Action<Player> OnPartnerDisconnected;
-    public event Action<Player> OnPartnerRejoined;
-    public event Action<Player> OnPartnerLeft;
+    public event Action<string> OnPlayerEntered;
+    public event Action<string> OnPartnerDisconnected;
+    public event Action<string> OnPartnerRejoined;
+    public event Action<string> OnPartnerLeft;
     public event Action OnReconnecting;
     public event Action OnReconnected;
     public event Action OnConnectionLost;
@@ -42,13 +40,12 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     private const byte MAX_PLAYERS = 2;
 
-
-    private const int PLAYER_TTL_MS = 30000;         
-    private const int DISCONNECT_TIMEOUT_MS = 10000; 
+    private const int PLAYER_TTL_MS = 30000;
+    private const int DISCONNECT_TIMEOUT_MS = 10000;
     private const int MAX_RECONNECT_ATTEMPTS = 6;
-    private const float FIRST_RETRY_DELAY = 1f;     
+    private const float FIRST_RETRY_DELAY = 1f;
     private const float MAX_RETRY_DELAY = 5f;
-    private const float ATTEMPT_TIMEOUT = 8f;         
+    private const float ATTEMPT_TIMEOUT = 8f;
     private const string PASSWORD_KEY = "pwd";
     private const string HAS_PASSWORD_KEY = "hasPwd";
     private string not_ready_msg;
@@ -62,18 +59,47 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     private Coroutine voiceWait;
     private Coroutine leaveRoutine;
 
-
     private Coroutine reconnectRoutine;
-    private string rejoinRoomName;     
-    private float rejoinDeadline;         
-    private bool attemptFinished;          
-    private bool rejoinTargetGone;       
+    private string rejoinRoomName;
+    private float rejoinDeadline;
+    private bool attemptFinished;
+    private bool rejoinTargetGone;
     private bool rejoinWhenOnMaster;
-    private bool leavingOnPurpose;          
+    private bool leavingOnPurpose;
 
     public bool IsReconnecting => isRejoining;
 
-    public IReadOnlyDictionary<string, RoomInfo> CachedRoomList => cachedRoomList;
+    private ISaveService save;
+    private ILocalizationService localization;
+
+    public IReadOnlyList<RoomSummary> Rooms
+    {
+        get
+        {
+            var list = new List<RoomSummary>(cachedRoomList.Count);
+            foreach (var info in cachedRoomList.Values)
+                if (!info.RemovedFromList) list.Add(ToSummary(info));
+            return list;
+        }
+    }
+
+    public bool TryGetRoom(string roomName, out RoomSummary room)
+    {
+        if (!string.IsNullOrEmpty(roomName) && cachedRoomList.TryGetValue(roomName, out var info) && !info.RemovedFromList)
+        {
+            room = ToSummary(info);
+            return true;
+        }
+
+        room = default;
+        return false;
+    }
+
+    private RoomSummary ToSummary(RoomInfo info) =>
+        new RoomSummary(info.Name, info.PlayerCount, info.MaxPlayers, info.IsOpen, RoomHasPassword(info));
+
+    private static string NameOf(Player player) =>
+        player == null ? "" : string.IsNullOrWhiteSpace(player.NickName) ? $"Jugador {player.ActorNumber}" : player.NickName;
 
     public bool IsReady => PhotonNetwork.IsConnectedAndReady && PhotonNetwork.Server == ServerConnection.MasterServer;
     public bool IsInRoom => PhotonNetwork.InRoom;
@@ -104,45 +130,47 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
+        save = ServiceLocator.Get<ISaveService>();
+        localization = ServiceLocator.Get<ILocalizationService>();
+        ServiceLocator.Register<INetworkService>(this);
+
         PhotonNetwork.AutomaticallySyncScene = true;
-        PhotonNetwork.AuthValues = new AuthenticationValues(GetUserId());
+        PhotonNetwork.AuthValues = new AuthenticationValues(GetUserId(save));
         PhotonNetwork.NetworkingClient.LoadBalancingPeer.DisconnectTimeout = DISCONNECT_TIMEOUT_MS;
- 
+
         PhotonNetwork.KeepAliveInBackground = 60f;
         PlayerPose.Register();
         PhotonNetwork.ConnectUsingSettings();
+    }
 
-        
+    private void OnDestroy()
+    {
+        if (Instance == this) ServiceLocator.Unregister<INetworkService>(this);
     }
 
     public override void OnEnable()
     {
         base.OnEnable();
-        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        if (localization == null) return;
+        localization.OnLanguageChanged += UpdateLocalizedStrings;
         UpdateLocalizedStrings();
     }
 
     public override void OnDisable()
     {
         base.OnDisable();
-        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
-    }
-
-    private void OnLocaleChanged(Locale newLocale)
-    {
-        UpdateLocalizedStrings();
+        if (localization != null) localization.OnLanguageChanged -= UpdateLocalizedStrings;
     }
 
     private void UpdateLocalizedStrings()
     {
-        not_ready_msg = LocalizationSettings.StringDatabase.GetLocalizedString("ScriptsStringsTable", "NotReadyMsg");
-        incorrectPswd = LocalizationSettings.StringDatabase.GetLocalizedString("ScriptsStringsTable", "IncorrectPswd");
+        not_ready_msg = localization.Get("NotReadyMsg");
+        incorrectPswd = localization.Get("IncorrectPswd");
     }
 
-
-    private static string GetUserId()
+    private static string GetUserId(ISaveService save)
     {
-        string id = SaveService.GetOrCreateUserId();
+        string id = save.GetOrCreateUserId();
 #if UNITY_EDITOR
         id += "-editor";
 #endif
@@ -218,7 +246,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         RunWhenVoiceIdle(() => PhotonNetwork.RejoinRoom(roomName));
     }
 
-    public bool RoomHasPassword(RoomInfo info)
+    private static bool RoomHasPassword(RoomInfo info)
     {
         return info != null
             && info.CustomProperties.TryGetValue(HAS_PASSWORD_KEY, out var hp)
@@ -303,7 +331,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (isRejoining)
         {
-
             if (rejoinWhenOnMaster)
             {
                 rejoinWhenOnMaster = false;
@@ -325,8 +352,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         if (cause == DisconnectCause.DisconnectByClientLogic) return;
 
-        // Si ya estamos reconectando, este OnDisconnected es solo el fallo de un intento:
-        // lo marcamos y el bucle de reintentos decide qué hacer.
         if (isRejoining)
         {
             Debug.Log($"[PhotonManager] Falló un intento de reconexión ({cause})");
@@ -342,7 +367,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
         GiveUpAndReturnToMenu();
     }
-
 
     private static bool IsRecoverable(DisconnectCause cause)
     {
@@ -365,7 +389,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         rejoinTargetGone = false;
         rejoinWhenOnMaster = false;
 
-
         rejoinDeadline = Time.unscaledTime + PLAYER_TTL_MS / 1000f;
 
         Debug.Log($"[PhotonManager] Conexión perdida ({cause}). Intentando volver a '{rejoinRoomName}'...");
@@ -374,7 +397,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         if (reconnectRoutine != null) StopCoroutine(reconnectRoutine);
         reconnectRoutine = StartCoroutine(ReconnectLoop());
     }
-
 
     private IEnumerator ReconnectLoop()
     {
@@ -398,9 +420,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
                 yield return null;
             }
 
-            if (!isRejoining) yield break;             
-            if (rejoinTargetGone) break;                
-
+            if (!isRejoining) yield break;
+            if (rejoinTargetGone) break;
 
             if (!attemptFinished && PhotonNetwork.NetworkClientState != ClientState.Disconnected)
             {
@@ -429,16 +450,13 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     {
         var state = PhotonNetwork.NetworkClientState;
 
-
         if (state == ClientState.ConnectedToMasterServer)
             return PhotonNetwork.RejoinRoom(rejoinRoomName);
 
         if (state != ClientState.Disconnected && state != ClientState.PeerCreated)
-            return true; 
-
+            return true;
 
         if (PhotonNetwork.ReconnectAndRejoin()) return true;
-
 
         rejoinWhenOnMaster = true;
         return PhotonNetwork.ConnectUsingSettings();
@@ -483,7 +501,7 @@ public class PhotonManager : MonoBehaviourPunCallbacks
             else cachedRoomList[info.Name] = info;
         }
 
-        OnRoomListUpdated?.Invoke(cachedRoomList);
+        OnRoomListUpdated?.Invoke(Rooms);
     }
 
     public override void OnCreateRoomFailed(short returnCode, string message)
@@ -495,7 +513,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public override void OnJoinRoomFailed(short returnCode, string message)
     {
         Debug.LogError($"[PhotonManager] No se pudo unir a la sala: {message}");
-
 
         if (isRejoining)
         {
@@ -518,16 +535,13 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         OnJoinFailed?.Invoke(friendly);
     }
 
-
     private void HandleRejoinFailed(short returnCode)
     {
         switch (returnCode)
         {
-
             case ErrorCode.JoinFailedFoundActiveJoiner:
                 Debug.Log("[PhotonManager] El servidor todavía nos ve conectados, reintento en breve");
                 break;
-
 
             case ErrorCode.GameDoesNotExist:
             case ErrorCode.JoinFailedWithRejoinerNotFound:
@@ -545,8 +559,8 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         leavingOnPurpose = false;
         rejoinRoomName = PhotonNetwork.CurrentRoom.Name;
 
-        SaveService.SaveNickname(PhotonNetwork.NickName);
-        SaveService.SaveLastRoom(PhotonNetwork.CurrentRoom.Name);
+        save.SaveNickname(PhotonNetwork.NickName);
+        save.SaveLastRoom(PhotonNetwork.CurrentRoom.Name);
 
         if (isRejoining)
         {
@@ -572,7 +586,6 @@ public class PhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnLeftRoom()
     {
-
         if (isRejoining || !leavingOnPurpose) return;
 
         leavingOnPurpose = false;
@@ -587,9 +600,9 @@ public class PhotonManager : MonoBehaviourPunCallbacks
     public override void OnPlayerEnteredRoom(Player newPlayer)
     {
         if (inactiveActors.Remove(newPlayer.ActorNumber))
-            OnPartnerRejoined?.Invoke(newPlayer);
+            OnPartnerRejoined?.Invoke(NameOf(newPlayer));
         else
-            OnPlayerEntered?.Invoke(newPlayer);
+            OnPlayerEntered?.Invoke(NameOf(newPlayer));
     }
 
     public override void OnPlayerLeftRoom(Player otherPlayer)
@@ -597,12 +610,12 @@ public class PhotonManager : MonoBehaviourPunCallbacks
         if (otherPlayer.IsInactive)
         {
             inactiveActors.Add(otherPlayer.ActorNumber);
-            OnPartnerDisconnected?.Invoke(otherPlayer);
+            OnPartnerDisconnected?.Invoke(NameOf(otherPlayer));
         }
         else
         {
             inactiveActors.Remove(otherPlayer.ActorNumber);
-            OnPartnerLeft?.Invoke(otherPlayer);
+            OnPartnerLeft?.Invoke(NameOf(otherPlayer));
 
             if (ActivePlayerCount == 1) StartCoroutine(RestartGameplay());
         }

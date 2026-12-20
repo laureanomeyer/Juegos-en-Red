@@ -1,4 +1,3 @@
-using Unity.Services.RemoteConfig;
 using UnityEngine;
 
 public class PaintingSprite : MonoBehaviour
@@ -10,37 +9,35 @@ public class PaintingSprite : MonoBehaviour
     public string PokemonName { get; private set; }
 
     int _request;
+    IConfigService _config;
 
     void OnEnable()
     {
-        RemoteConfigService.Instance.FetchCompleted += OnFetchCompleted;
-        Refresh();   
+        _config = ServiceLocator.Get<IConfigService>();
+        if (_config != null) _config.OnConfigUpdated += Refresh;
+        Refresh();
     }
 
     void OnDisable()
     {
-        if (RemoteConfigService.Instance != null)
-            RemoteConfigService.Instance.FetchCompleted -= OnFetchCompleted;
+        if (_config != null) _config.OnConfigUpdated -= Refresh;
     }
-
-    void OnFetchCompleted(ConfigResponse _) => Refresh();
 
     void Refresh()
     {
         if (target == null) return;
 
         int id = 0;
-        var config = RemoteConfigService.Instance.appConfig;
-        if (!string.IsNullOrEmpty(remoteKey) && config.HasKey(remoteKey))
-            id = config.GetInt(remoteKey);
+        if (_config != null && _config.HasKey(remoteKey))
+            id = _config.GetInt(remoteKey, 0);
         else if (TryGetComponent(out PaintingObject painting))
-            id = painting.Id;   
+            id = painting.Id;
 
         if (id <= 0) return;
 
         target.enabled = false;
         int request = ++_request;
-        PokemonService.Instance.Get(id, data =>
+        ServiceLocator.Get<IPokemonService>().Get(id, data =>
         {
             if (this == null || request != _request) return;
             Apply(data);

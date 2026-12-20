@@ -11,14 +11,14 @@ public class SaveData
     public string userId = "";
 }
 
-public static class SaveService
+public class SaveService : ISaveService
 {
     private const string FileName = "save.dat";
     private const string XorKey = "Geronimo-Redes";
 
-    private static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
+    private string FilePath => Path.Combine(Application.persistentDataPath, FileName);
 
-    public static SaveData Load()
+    public SaveData Load()
     {
         try
         {
@@ -35,7 +35,7 @@ public static class SaveService
         }
     }
 
-    public static void Save(SaveData data)
+    public void Save(SaveData data)
     {
         try
         {
@@ -48,21 +48,21 @@ public static class SaveService
         }
     }
 
-    public static void SaveNickname(string nickname)
+    public void SaveNickname(string nickname)
     {
         SaveData data = Load();
         data.nickname = nickname;
         Save(data);
     }
 
-    public static void SaveLastRoom(string roomName)
+    public void SaveLastRoom(string roomName)
     {
         SaveData data = Load();
         data.lastRoom = roomName;
         Save(data);
     }
 
-    public static string GetOrCreateUserId()
+    public string GetOrCreateUserId()
     {
         SaveData data = Load();
         if (string.IsNullOrEmpty(data.userId))

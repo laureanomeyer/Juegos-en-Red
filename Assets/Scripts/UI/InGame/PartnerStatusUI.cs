@@ -1,61 +1,64 @@
-using Photon.Realtime;
 using TMPro;
-using UnityEditor;
 using UnityEngine;
-using UnityEngine.Localization.Settings;
 
 public class PartnerStatusUI : MonoBehaviour
 {
     [SerializeField] private GameObject banner;
     [SerializeField] private TMP_Text messageText;
-    private string waitingPlayer;
-    private string partnerLeft;
-    private string partnerDisconnected;
 
-    private void Awake()
-    {
-        waitingPlayer = LocalizationSettings.StringDatabase.GetLocalizedString("ScriptsStringsTable", "WaitingPlayer");
-        partnerLeft = LocalizationSettings.StringDatabase.GetLocalizedString("ScriptsStringsTable", "PartnerLeft");
-        partnerDisconnected = LocalizationSettings.StringDatabase.GetLocalizedString("ScriptsStringsTable", "PartnerDisconnected");
-    }
+    private INetworkService network;
+    private ILocalizationService localization;
+    private string currentKey;
+
     private void OnEnable()
     {
-        var manager = PhotonManager.Instance;
-        if (manager == null) return;
+        localization = ServiceLocator.Get<ILocalizationService>();
+        if (localization != null) localization.OnLanguageChanged += RefreshText;
 
-        manager.OnPlayerEntered += HandlePartnerBack;
-        manager.OnPartnerRejoined += HandlePartnerBack;
-        manager.OnPartnerDisconnected += HandlePartnerDisconnected;
-        manager.OnPartnerLeft += HandlePartnerLeft;
+        if (!ServiceLocator.TryGet(out network)) return;
 
-        if (manager.HasPartner) Hide();
-        else Show(waitingPlayer);
+        network.OnPlayerEntered += HandlePartnerBack;
+        network.OnPartnerRejoined += HandlePartnerBack;
+        network.OnPartnerDisconnected += HandlePartnerDisconnected;
+        network.OnPartnerLeft += HandlePartnerLeft;
+
+        if (network.HasPartner) Hide();
+        else Show("WaitingPlayer");
     }
 
     private void OnDisable()
     {
-        var manager = PhotonManager.Instance;
-        if (manager == null) return;
+        if (localization != null) localization.OnLanguageChanged -= RefreshText;
+        if (network == null) return;
 
-        manager.OnPlayerEntered -= HandlePartnerBack;
-        manager.OnPartnerRejoined -= HandlePartnerBack;
-        manager.OnPartnerDisconnected -= HandlePartnerDisconnected;
-        manager.OnPartnerLeft -= HandlePartnerLeft;
+        network.OnPlayerEntered -= HandlePartnerBack;
+        network.OnPartnerRejoined -= HandlePartnerBack;
+        network.OnPartnerDisconnected -= HandlePartnerDisconnected;
+        network.OnPartnerLeft -= HandlePartnerLeft;
     }
 
-    private void HandlePartnerBack(Player partner) => Hide();
+    private void HandlePartnerBack(string partner) => Hide();
 
-    private void HandlePartnerDisconnected(Player partner) =>
-        Show(partnerDisconnected);
+    private void HandlePartnerDisconnected(string partner) => Show("PartnerDisconnected");
 
-    private void HandlePartnerLeft(Player partner) =>
-        Show(partnerLeft);
+    private void HandlePartnerLeft(string partner) => Show("PartnerLeft");
 
-    private void Show(string message)
+    private void Show(string key)
     {
-        if (messageText != null) messageText.text = message;
+        currentKey = key;
+        RefreshText();
         banner.SetActive(true);
     }
 
-    private void Hide() => banner.SetActive(false);
+    private void RefreshText()
+    {
+        if (messageText != null && localization != null && !string.IsNullOrEmpty(currentKey))
+            messageText.text = localization.Get(currentKey);
+    }
+
+    private void Hide()
+    {
+        currentKey = null;
+        banner.SetActive(false);
+    }
 }

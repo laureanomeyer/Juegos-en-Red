@@ -2,28 +2,25 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using Unity.Services.RemoteConfig;
 using UnityEngine;
 using UnityEngine.Networking;
 
 public class PokemonData
 {
     public int Id;
-    public string Name;     
-    public Sprite Sprite;   
+    public string Name;
+    public Sprite Sprite;
 
     public string DisplayName =>
         string.IsNullOrEmpty(Name) ? "" : char.ToUpper(Name[0]) + Name.Substring(1);
 }
-
 
 public static class RemoteIds
 {
     public static int Get(string key, int fallback)
     {
         if (string.IsNullOrEmpty(key)) return fallback;
-        var config = RemoteConfigService.Instance.appConfig;
-        return config.HasKey(key) ? config.GetInt(key) : fallback;
+        return ServiceLocator.TryGet(out IConfigService config) ? config.GetInt(key, fallback) : fallback;
     }
 }
 
@@ -31,7 +28,7 @@ public static class RemoteIds
 [Serializable] class PokeApiPokemon { public int id; public string name; public PokeApiSprites sprites; }
 [Serializable] class PokeApiCacheInfo { public int id; public string name; }
 
-public class PokemonService : MonoBehaviour
+public class PokemonService : MonoBehaviour, IPokemonService
 {
     const string ApiUrl = "https://pokeapi.co/api/v2/pokemon/";
     const int TimeoutSeconds = 10;
@@ -163,14 +160,14 @@ public class PokemonService : MonoBehaviour
             yield break;
         }
 
-        texture.filterMode = FilterMode.Point;   
+        texture.filterMode = FilterMode.Point;
         texture.wrapMode = TextureWrapMode.Clamp;
 
         var sprite = Sprite.Create(
             texture,
             new Rect(0, 0, texture.width, texture.height),
             new Vector2(0.5f, 0.5f),
-            texture.width);   
+            texture.width);
 
         Finish(id, new PokemonData { Id = id, Name = pokemonName, Sprite = sprite });
     }

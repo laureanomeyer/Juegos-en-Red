@@ -1,8 +1,6 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Localization;
-using UnityEngine.Localization.Settings;
 
 public class VictoryScreen : MonoBehaviour
 {
@@ -13,8 +11,9 @@ public class VictoryScreen : MonoBehaviour
     [SerializeField] TMP_Text countdownLabel;
 
     [Header("Localization")]
-    [SerializeField] string tableName = "ScriptsStringsTable";
     [SerializeField] string countdownKey = "VictoryCountdownMsg";
+
+    ILocalizationService _localization;
 
     string countdownFormat = "Volviendo a la sala central en {0}...";
 
@@ -32,31 +31,31 @@ public class VictoryScreen : MonoBehaviour
         victory.VictoryChanged += Show;
         if (victory.IsVictory) Show(true);
 
-        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
-        StartCoroutine(LoadLocalizedStrings());
+        _localization = ServiceLocator.Get<ILocalizationService>();
+        if (_localization != null)
+        {
+            _localization.OnLanguageChanged += OnLanguageChanged;
+            StartCoroutine(LoadLocalizedStrings());
+        }
     }
 
     void OnDisable()
     {
         if (victory != null) victory.VictoryChanged -= Show;
-        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+        if (_localization != null) _localization.OnLanguageChanged -= OnLanguageChanged;
         SetUiOpen(false);
     }
 
-    void OnLocaleChanged(Locale newLocale)
+    void OnLanguageChanged()
     {
         StartCoroutine(LoadLocalizedStrings());
     }
 
     IEnumerator LoadLocalizedStrings()
     {
-        yield return LocalizationSettings.InitializationOperation;
+        yield return _localization.WaitUntilReady();
 
-        var op = LocalizationSettings.StringDatabase.GetLocalizedStringAsync("ScriptsStringsTable", "VictoryCountdownMsg");
-        yield return op;
-
-        if (!string.IsNullOrEmpty(op.Result))
-            countdownFormat = op.Result;
+        countdownFormat = _localization.Get(countdownKey, countdownFormat);
 
         if (_uiOpen)
             UpdateCountdownText();

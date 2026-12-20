@@ -1,5 +1,4 @@
 using TMPro;
-using Unity.Services.RemoteConfig;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,6 +11,7 @@ public class PokemonImage : MonoBehaviour
 
     Image _image;
     int _request;
+    IConfigService _config;
 
     void Awake()
     {
@@ -22,17 +22,15 @@ public class PokemonImage : MonoBehaviour
 
     void OnEnable()
     {
-        RemoteConfigService.Instance.FetchCompleted += OnFetchCompleted;
+        _config = ServiceLocator.Get<IConfigService>();
+        if (_config != null) _config.OnConfigUpdated += Refresh;
         Refresh();
     }
 
     void OnDisable()
     {
-        if (RemoteConfigService.Instance != null)
-            RemoteConfigService.Instance.FetchCompleted -= OnFetchCompleted;
+        if (_config != null) _config.OnConfigUpdated -= Refresh;
     }
-
-    void OnFetchCompleted(ConfigResponse _) => Refresh();
 
     void Refresh()
     {
@@ -41,7 +39,7 @@ public class PokemonImage : MonoBehaviour
 
         _image.enabled = false;
         int request = ++_request;
-        PokemonService.Instance.Get(id, data =>
+        ServiceLocator.Get<IPokemonService>().Get(id, data =>
         {
             if (this == null || request != _request) return;
             Apply(data);

@@ -1,8 +1,6 @@
 using Photon.Pun;
 using Photon.Realtime;
 using UnityEngine;
-using UnityEngine.Localization;
-using UnityEngine.Localization.Settings;
 
 [RequireComponent(typeof(PhotonView))]
 public class PhotonNicknameSync : MonoBehaviourPunCallbacks
@@ -11,25 +9,23 @@ public class PhotonNicknameSync : MonoBehaviourPunCallbacks
     [Tooltip("El jugador local no necesita ver su propio nombre sobre la cabeza")]
     [SerializeField] bool hideForLocalPlayer = true;
 
-    string disconnectedSufix;
+    string disconnectedSufix = " (desconectado)";
 
     Animator _animator;
-
-    private void Awake()
-    {
-        disconnectedSufix = LocalizationSettings.StringDatabase.GetLocalizedString("ScriptsStringsTable", "DisconnectedSuffix");
-    }
+    ILocalizationService _localization;
 
     public override void OnEnable()
     {
         base.OnEnable();
-        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        _localization = ServiceLocator.Get<ILocalizationService>();
+        if (_localization == null) return;
+        _localization.OnLanguageChanged += OnLanguageChanged;
         UpdateLocalizedStrings();
     }
     public override void OnDisable()
     {
-        base.OnDisable(); // Vital para Photon
-        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+        base.OnDisable();
+        if (_localization != null) _localization.OnLanguageChanged -= OnLanguageChanged;
     }
     void Start()
     {
@@ -46,14 +42,14 @@ public class PhotonNicknameSync : MonoBehaviourPunCallbacks
         Refresh();
     }
 
-    private void OnLocaleChanged(Locale newLocale)
+    private void OnLanguageChanged()
     {
         UpdateLocalizedStrings();
         Refresh();
     }
     private void UpdateLocalizedStrings()
     {
-        disconnectedSufix = LocalizationSettings.StringDatabase.GetLocalizedString("ScriptsStringsTable", "DisconnectedSuffix");
+        disconnectedSufix = _localization.Get("DisconnectedSuffix", disconnectedSufix);
     }
 
     void Refresh()
@@ -72,7 +68,6 @@ public class PhotonNicknameSync : MonoBehaviourPunCallbacks
 
     public override void OnPlayerEnteredRoom(Player newPlayer)
     {
-        // Al volver, el mismo actor "entra" otra vez a la sala con IsInactive = false.
         if (newPlayer == photonView.Owner) Refresh();
     }
 
@@ -88,7 +83,4 @@ public class PhotonNicknameSync : MonoBehaviourPunCallbacks
     {
         if (targetPlayer == photonView.Owner) Refresh();
     }
-
-  
-
 }

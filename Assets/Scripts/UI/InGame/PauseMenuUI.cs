@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-
 public class PauseMenuUI : MonoBehaviour
 {
     [SerializeField] private GameObject panel;
@@ -56,8 +55,8 @@ public class PauseMenuUI : MonoBehaviour
     {
         Close();
 
-        if (PhotonManager.Instance != null)
-            PhotonManager.Instance.LeaveRoom();
+        if (ServiceLocator.TryGet(out INetworkService network))
+            network.LeaveRoom();
     }
 
     private static bool EscapePressed()

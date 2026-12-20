@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Photon.Realtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,7 +22,7 @@ public class JoinRoomPanelUI : MonoBehaviour
     public void Show() => gameObject.SetActive(true);
     public void Hide() => gameObject.SetActive(false);
 
-    public void Refresh(IReadOnlyDictionary<string, RoomInfo> rooms)
+    public void Refresh(IReadOnlyList<RoomSummary> rooms)
     {
         foreach (var entry in spawnedEntries)
         {
@@ -32,17 +31,12 @@ public class JoinRoomPanelUI : MonoBehaviour
         spawnedEntries.Clear();
 
         if (rooms == null || roomListEntryPrefab == null || roomListContent == null) return;
-        if (PhotonManager.Instance == null) return;
 
-        foreach (var kvp in rooms)
+        foreach (RoomSummary room in rooms)
         {
-            RoomInfo info = kvp.Value;
-            if (info.RemovedFromList) continue;
-
             RoomListEntryUI entryUI = Instantiate(roomListEntryPrefab, roomListContent);
-            bool hasPassword = PhotonManager.Instance.RoomHasPassword(info);
 
-            entryUI.Setup(info.Name, info.PlayerCount, info.MaxPlayers, hasPassword, info.IsOpen,
+            entryUI.Setup(room.Name, room.PlayerCount, room.MaxPlayers, room.HasPassword, room.IsOpen,
                 (roomName, hasPwd) => OnRoomSelected?.Invoke(roomName, hasPwd));
 
             spawnedEntries.Add(entryUI.gameObject);

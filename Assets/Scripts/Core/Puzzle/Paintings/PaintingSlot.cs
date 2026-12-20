@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Unity.Services.RemoteConfig;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -25,6 +24,7 @@ public class PaintingSlot : MonoBehaviour
 
     readonly HashSet<PaintingObject> _inside = new HashSet<PaintingObject>();
     bool _wasCorrect;
+    IConfigService _config;
 
     Transform SnapPoint => snapPoint != null ? snapPoint : transform;
 
@@ -32,20 +32,19 @@ public class PaintingSlot : MonoBehaviour
 
     void OnEnable()
     {
-        RemoteConfigService.Instance.FetchCompleted += OnFetchCompleted;
+        _config = ServiceLocator.Get<IConfigService>();
+        if (_config != null) _config.OnConfigUpdated += SyncCorrect;
         SyncCorrect();
     }
 
     void OnDisable()
     {
-        if (RemoteConfigService.Instance != null)
-            RemoteConfigService.Instance.FetchCompleted -= OnFetchCompleted;
+        if (_config != null) _config.OnConfigUpdated -= SyncCorrect;
 
         foreach (var painting in _inside)
             if (painting != null) painting.Released -= HandleReleased;
         _inside.Clear();
     }
-    void OnFetchCompleted(ConfigResponse _) => SyncCorrect();
 
     void SyncCorrect()
     {

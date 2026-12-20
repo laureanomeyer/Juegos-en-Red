@@ -15,17 +15,18 @@ public class PlayerSpawner : MonoBehaviour
     [SerializeField] private string secondPlayerLayer = "player2";
 
     private bool isSpawning;
+    private INetworkService network;
 
     private void OnEnable()
     {
-        if (PhotonManager.Instance != null)
-            PhotonManager.Instance.OnReconnected += HandleReconnected;
+        if (ServiceLocator.TryGet(out network))
+            network.OnReconnected += HandleReconnected;
     }
 
     private void OnDisable()
     {
-        if (PhotonManager.Instance != null)
-            PhotonManager.Instance.OnReconnected -= HandleReconnected;
+        if (network != null)
+            network.OnReconnected -= HandleReconnected;
     }
 
     private IEnumerator Start()
@@ -59,9 +60,6 @@ public class PlayerSpawner : MonoBehaviour
         if (isSpawning) yield break;
         isSpawning = true;
 
-        // Al reconectar se usa primero la pose local (exacta al momento del corte).
-        // Si no hay (por ejemplo, se cerró el juego y se volvió desde el menú), se usa la que
-        // quedó en las Custom Properties del jugador, como antes.
         Vector3 savedPos = Vector3.zero;
         Quaternion savedRot = Quaternion.identity;
 
